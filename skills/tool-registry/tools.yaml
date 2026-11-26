@@ -208,12 +208,14 @@ tools:
       deps: resolve-imports.js -d FILE
       unused: resolve-imports.js -m -u FILE   # rewrites FILE in place: one import per module, unused names dropped
       merge: resolve-imports.js -m FILE       # rewrites FILE in place, side-effect imports kept
+      graph: for f in repl.js lib/*.js; do qtool resolve-imports --list-imports -q $f; done   # direct imports per file, 'file:module names'; local ones start with ./ or lib/
       bundle: resolve-imports.js -M lexer=./lib/lexer -o out.js FILE   # -M NAME=PATH turns a bare name into a file import
     gotchas:
       - "--help lists flags with no descriptions."
       - "-u without -m is ignored and the default bundle mode runs; with -m it rewrites the file."
       - "Parses with lib/module-lexer.js since 2026-10-20 (late, dynamic and require imports are listed); a qjsm whose installed module-lexer.js predates print()/merge() fails to load the tool: run with QUICKJS_MODULE_PATH=<build>;<repo>/lib (absolute paths) or reinstall."
       - "--list-imports exits 1 on an unresolvable static import, like --check-imports."
+      - "--list-imports lists only the direct imports of the file it is given (not the graph below it); builtin modules (std, os, fs) are listed with the local ones, filter them out."
       - "Resolves with qjsm's import.meta.resolve since 2026-10-21: node_modules packages (package.json exports/imports/main, conditions node, import, default) are found and bundled; a bare name on QUICKJS_MODULE_PATH (lexer/c.js) stays an import instead of failing. Needs a qjsm with the loaders_packages builtin (check qjsm -l)."
       - "Bundles concatenate files without renaming: two files with the same top-level name give a bundle that does not load (magic-string + sourcemap-codec, intToChar)."
       - "-f (--flatten) and -i (--imports) have no effect: the options are never read; the default mode bundles."
@@ -294,9 +296,13 @@ tools:
     modes:
       map: move-modules.js -n -m moves.map -r client -r tests
       pair: move-modules.js -g a/x.js b/x.js
+      lib-regroup: move-modules.js -n -X -m moves.map -r .      # root of a whole project; -X because the importers live in lib/; drop -n and add -g to do it
     gotchas:
       - "qjsm only (module-lexer). Not installed until the next cmake install of qjs-modules; run utilities/move-modules.js from the source tree."
       - "Default excludes include lib: pass -X if importers live there."
+      - "A moved file's own imports that leave the moved set are rewritten too (a file moving one level down gets ../../../lib/x.js -> ../../../../lib/x.js); comments and docs that name the old path are rewritten (-R turns that off); directory/glob mentions (lib/*.js, lib/) are only listed. Text that assumes a directory depth is not seen: cmake string(REPLACE \"../../../lib/\" ...) rules and shell globs break silently after a regroup (qjs-lws installs ollama-repl's lib/ that way)."
+      - "Real run (-g) 2026-11-26 on examples/ollama-repl: 67 moves, 105 files, 19 s; the import graph (resolve-imports per file, mapped through the map) was identical before and after. It rewrites every specifier first, then moves; git mv fails on an untracked file (status 128) and stops half way, after which a re-run refuses ('half-applied map'): move the rest with a loop of git mv over the map (imports are already done) and the untracked file with plain mv."
+      - "Commit or at least know your untracked files first: add them (git add -N) before a -g run."
   jsonpp:
     path: /usr/local/bin/jsonpp.js
     group: data

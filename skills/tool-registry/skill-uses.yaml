@@ -150,6 +150,16 @@ quickjs-scripting:
     when: "delivering a single-file version of a multi-file script (flatten/bundle)"
     how: "resolve-imports -f -o dist/script.js src/main.js"
     state: proposed
+  - tool: resolve-imports
+    when: "reorganising a script project's lib/ (moving files into subdirectories): the import graph and the fan-in of every file show which files are shared base and which belong to one group, and the same listing before/after a move proves no import was lost"
+    how: "for f in repl.js lib/*.js; do qtool resolve-imports --list-imports -q $f; done | grep -E '^[^:]+:(\\./|lib/)' > graph.txt   # one line per import: 'file:module names'; fan-in = count lines per target"
+    state: tried
+    evidence: "2026-11-26 qjs-lws/examples/ollama-repl: 76 lib files, 181 edges, 0.15 s per file (2.4 s for the 5900-line repl.js); 42 files are used only by repl.js, 12 are shared by 5-9 files"
+  - tool: move-modules
+    when: "regrouping a script project's flat lib/ into subdirectories: the map file is the layout, the tool rewrites every import, comment and doc mention"
+    how: "qtool move-modules -n -X -m moves.map -r .   # dry run, then -g to git mv; afterwards compare the resolve-imports graph before/after and fix by hand: the 'directory/glob mentions' it lists, smoke/check scripts that glob lib/*.js, install rules that assume a depth"
+    state: tried
+    evidence: "2026-11-26 real run on qjs-lws/examples/ollama-repl: 67 files, 220 specifiers, 255 comment mentions; graph identical before/after, tests and smoke.sh green. Outside the tool: install rule with a depth-assuming string replace (cmake), globs in smoke/check scripts, doc mentions of lib/*.js"
   - tool: list-exports
     when: "learning what a lib/*.js module offers before importing it"
     how: "list-exports <path>.js"

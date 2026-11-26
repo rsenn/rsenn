@@ -187,6 +187,12 @@ JS_INIT_MODULE(JSContext *ctx, const char *module_name) {
 - The declared names and the bound names must match exactly, or module
   resolution fails.
 
+**With `-fvisibility=hidden` (the CMake files add it) the init function needs a `VISIBLE` prefix**
+(`__attribute__((visibility("default")))`, `__declspec(dllexport)` on Windows, empty for the static build), or the
+`.so` builds fine and `import` fails with `js_init_module not found`. `scripts/cmake-sync.sh apply <project> <files>`
+needs the project's `cmake/` directory to exist; UseMultiArch, Functions and Compat have no canonical copy yet, take
+them from qjs-nanovg.
+
 **The `#ifdef JS_SHARED_LIBRARY` block is boilerplate, copy it
 verbatim**, substituting your module's own suffix. `-DJS_SHARED_LIBRARY`
 is what the build passes when compiling for a loadable `.so` (see the
@@ -601,8 +607,11 @@ elements/bytes the view spans, not necessarily the whole rest of the
 buffer). Treat `TypedArray`/`DataView` as one concept, "a `(buffer,
 offset, length)` triple with a type tag," not as two unrelated things,
 the binding code for extracting the backing pointer is identical for
-both (`JS_GetTypedArrayBuffer` works on a `DataView` the same way it does
-on any `TypedArray`).
+both for a `TypedArray`. `JS_GetTypedArrayBuffer` throws for a `DataView` in this
+QuickJS (tested), so a `DataView` needs its `buffer`, `byteOffset` and `byteLength` properties read by name.
+`JS_NewTypedArray(ctx, 1, &buf, kind)` gives a length 0 array for an ArrayBuffer: pass `(buf, 0, count)`.
+The exact kind of a typed array is its class id (probe an empty array of each kind once and compare
+`JS_GetClassID`), not `constructor.name`.
 
 This is also why a C API taking buffer arguments comes in one of two
 equally common JS-facing shapes, and a binding should pick deliberately,
@@ -1479,6 +1488,9 @@ tests({
 `tests()` is fire-and-forget at module scope (not awaited by the
 caller), logs a `PASS`/`FAILED` line per test plus a summary, and exits
 nonzero on any failure.
+`eq`/`assertEquals` compares with `!=`: two equal arrays or objects fail
+(the message prints both as the same string). Compare them through
+`JSON.stringify` (a local `same(a, b)` helper).
 
 **If the project has no `tinytest.js` anywhere yet, offer to add one and
 wait for a yes - never add it (or restructure any existing ad hoc test
@@ -2151,6 +2163,20 @@ these, each hit for real:
 - **Prove the from-git path by linking, not by building**: compile a small program including every header and calling
   one function per library against the archives (static) and with `-shared -Wl,-z,defs` (PIC), then `qjsm -e
   'import(...)'` each module; `ldd -r` on a module `.so` shows undefined symbols a successful build hides.
+
+**A system library built with meson (libcamera) and consumed by a subproject that runs its own `pkg_check_modules(REQUIRED)`**
+(qjs-opencv `cmake/BuildLibcamera.cmake`) must be built at configure time with `execute_process`, not `ExternalProject`,
+because the `.pc` and headers have to exist while the subproject is configured. Hit for real:
+- an unquoted `AUTO` is a TRUE constant to `if()`: resolve an ON/AUTO/OFF option into a plain ON/OFF normal variable and keep
+  the user's text in the cache; never FORCE the resolved OFF into the cache
+- `list(REMOVE_ITEM SOURCES name.cpp)` does nothing after `file(GLOB ...)` (absolute paths); use `list(FILTER ... EXCLUDE REGEX)`
+- `ninja` on PATH may be depot_tools' launcher script, which puts its own python3 first and breaks meson code generators:
+  `find_program` in `/usr/bin` first and export `NINJA`
+- `meson install` strips rpaths, so a bundled `libpisp.so` is not found by `libcamera.so`: link it into the consumer with
+  `-Wl,--no-as-needed` so it lands in the consumer's NEEDED list
+- a find macro that treats "unchanged prefix" as "no hint" falls back to the system copy once its found-flag is cleared;
+  keep the cached prefix as the hint until something was resolved from it
+- a pkg-config consumer sees a scratch prefix only through `PKG_CONFIG_PATH`: set it in every configure, not only the one that resolved it
 
 **A worth-extracting shared helper, not seven copies of the same
 logic:** six of these seven libraries need the exact same

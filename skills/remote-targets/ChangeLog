@@ -28,3 +28,16 @@
   termux: build against a local sysroot copy, not the sshfs mount
 - 2026-11-20
   sites: raspi4 got the sshfs mount, sysroot dir, corrected glibc (2.36, mixed bullseye/bookworm) and the verified cross route; termux got the sysroot dir and the cross and fake-ndk facts
+- 2026-11-20
+  termux: native SpiderMonkey/Mozilla build recipe and five traps (Python Android platform name, rustup shims, static libc++ link, ulimit -v, symlink through symlinked dir)
+- 2026-11-21
+  linux-glibc: clang cross toolchain files need the ASM compiler target too; raspi4: libgtk-3-dev installed, sysroot refreshed
+- 2026-11-21
+  linux-glibc: TBB 2020.3 headers do not compile with clang >= 16, build the clang cross without TBB
+- 2026-11-21
+  linux-glibc: old libavif and half-found CMake packages in a sysroot copy (OpenCV)
+- 2026-11-21
+  linux-glibc: ONNX Runtime for the OpenCV aarch64 cross build via a repacked NuGet package in OpenCV's download cache
+
+- 2026-11-25
+  linux-glibc: clang+lld cross build recipe, UseMultiArch host triplet pitfall, SONAME install pitfall, qemu-user smoke test; sites.yaml raspi4 qjs_ort fact

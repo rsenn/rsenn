@@ -213,3 +213,24 @@ Order matters, each step ends with the project building and its tests green.
   lambda is instantiated for every listed type; `qjsm -d` starts the interactive shell, use `qjsm --dump` with stdin closed;
   a test that builds the object inside its `try` passes for the wrong reason when the constructor throws. Plan, recipes and
   call-site inventory: qjs-sound `doc/js-utils-helpers-{plan,recipes,sites}.md`.
+
+- 2026-11-16: qjs-sound refactoring complete (phases 0-4). All 213 ignored `JS_ToFloat64/Int32/Uint32/Int64` conversions
+  replaced with `qjsx::args`/`qjsx::option`/`element<T>::from_js` across `quickjs-{labsound,stk,sndobj}.cpp` (9048 lines).
+  Gate results: G0 helper self-test passes, G1 build clean, G2 all 9 headless tests pass (sndobj-test, stkframes-test,
+  shakers-test, tr909bassdrum-test, twintdrum-test, webaudio-test, fx-test, synth-test, track-test), G3 all 80 error test
+  cases pass (37 sndobj + 11 stk + 32 labsound), G4 leak test unchanged (only total-byte lines differ), G5 static symbols
+  clean (no non-init symbols in any quickjs-*.a), G6 exports identical for stk/sndobj (SingWave alias allowed). Labsound
+  smoke test `labsound-graph-test.js` passes (pre-existing WaveShaperNode silent output bug in LabSound, not the binding).
+  Remaining BUGS entries are external LabSound engine issues, not binding bugs.
+- 2026-11-24: qjs-ort `js-utils.[ch]` adopted from qjs-sound (`js-utils`, `js-typedarray`) and qjs-nanovg (`nvgjs-utils`):
+  class registration, `js_object_from_target`, exact typed array kind by class id (nvgjs trick, per kind), zero-copy
+  `js_typedarray_get/expect`, `js_typedarray_external` (view over native memory, free callback runs exactly once),
+  `js_array_toint64`. Not taken, no use in ort: iterators, symbol atoms, `js_set_tostringtag`, the float vector
+  readers, the InputArray family (ort passes one typed array in and out, no Array or iterable shapes). Found while
+  testing (ASan/UBSan self-test, 0 failures after the fixes): qjs-sound `js-typedarray.c` `js_typedarray_get` has an
+  initializer with four values for the three field `BufferView` in its ArrayBuffer branch, its `typedarray_kind` goes
+  by `constructor.name` (a plain object with that name passes, `Int16Array` vs `Uint16Array` rely on a string compare
+  per call) and its `js_typedarray_malloc` ignores `opaque`; `JS_GetTypedArrayBuffer` rejects a `DataView`, so the
+  "TypedArray | DataView | ArrayBuffer" resolution of its comment does not work for DataView;
+  `JS_NewTypedArray(ctx, 1, &buf, kind)` makes a length 0 array. Not fixed there, owners decide. Roadmap step 3
+  (one element-kind parametrised family) can start from qjs-ort `js-utils.c`.

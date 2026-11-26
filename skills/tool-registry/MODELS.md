@@ -67,3 +67,15 @@ restore them on 2026-10-31).
 | `gemma4:26b` | 16-19 GB | MoE, 3.8B active, partly in RAM | LiveCodeBench v6 77.1%, Tau2 68.2% (page) |
 | `gemma4:12b` | 7.7-8.0 GB | borderline for 8 GB VRAM | no benchmarks on the page |
 | `gemma4:31b` | 19-20 GB | dense, too slow (about 2-3 tok/s) | skip |
+
+## Watch list: models the user rates well on their workloads (user-reported 2026-11-21, not measured here)
+
+User: dots-3-note-preview, deepseek-v4 (flash/pro) and nvidia nemotron performed well on their workloads; dots-3 was "real nice".
+
+| Model | Where it ran / runs | Facts (from the model pages, vendor-reported) | Status |
+|---|---|---|---|
+| `dots-studio/dots-3-note-preview` (Dots Studio, Xiaohongshu) | freellmapi gateway -> OpenRouter `:free` (kilo, openrouter routes) | 280B MoE, 16B active, 512K context, multimodal input, Apache 2.0 weights at huggingface.co/dots-studio/dots3-note-prev, released 2026-08-14, SWE-bench Verified 78.4% (self-reported) | gateway answered 404 model_not_found / "no longer available" on 2026-11-21; Puter says no longer available, OpenRouter page still showed price 0: recheck the OpenRouter listing in a few days |
+| `deepseek-v4-flash`, `deepseek-v4-pro` | gateway (bazaarlink, electronhub, freemodel, ...) | OpenRouter lists `deepseek-v4-flash:free`, 1M context | used up with the monthly quota (rate limited until 2026-11-22 18:52 per the gateway); a first delegated job ran on it |
+| `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/z-ai/glm-5.3-flash` | gateway -> NVIDIA NIM (developer account) | NIM free tier about 40 RPM per model (forum posts, not an official figure) | works; the GLM route took 163 s for a 176 token reply on 2026-11-21 |
+
+Ways to get more tokens (searched 2026-11-21, secondary sources, verify before paying): OpenRouter free models, $10 top-up raises the free daily limit (listing: 50 -> 1000 requests/day); pay-per-token DeepSeek API; flat plans OpenCode Go $10, ClinePass $9.99, GLM $18, Alibaba $50. Not checked: whether a plan's terms allow automated API use.

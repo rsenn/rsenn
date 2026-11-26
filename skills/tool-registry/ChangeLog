@@ -86,3 +86,41 @@
   qstack moved out to ~/Sources/js-engines (tools/kconfig, make menuconfig); entry and uses removed from here
 - 2026-11-20
   added ollama-repl-ctl (monitor, steer, restart modes, exit codes, install gotcha) and chat-bridge entries to tools.yaml and ASSESSMENT.md, linked from the ollama-repl entry
+- 2026-11-21
+  PROPOSALS.md: ollama-repl failover (401 stops the harness), handed to the qjs-lws session
+- 2026-11-21
+  PROPOSALS.md: ollama-repl failover findings from the first real job (stale 404 fatal, history lost on switch)
+  DELEGATION.md row follows when a delegated job has a checked result
+- 2026-11-21
+  PROPOSALS.md: ollama-repl model-free commands must not queue behind a model request (user request)
+- 2026-11-21
+  DELEGATION.md: first delegated survey (glassloom) with failover findings and the verdict
+- 2026-11-21
+  MODELS.md: watch list of models the user rates well (dots-3, deepseek-v4, nemotron) with the facts and where to get more tokens; dots-3 to be rechecked
+
+- 2026-11-24
+  extract-c: gotcha for vtable-style C APIs (ONNX Runtime has no listable functions, the OrtApi struct holds them in .methods), skill-uses entry for quickjs-native-bindings set to tried
+
+- 2026-11-24
+  DELEGATION.md: nemotron implemented a Tensor class from a spec, with the defects found in review and the qjsm -d hang
+
+- 2026-11-24
+  DELEGATION.md: nemotron implemented a Session class, with the ownership defects found in review
+
+- 2026-11-24
+  DELEGATION.md: nemotron implemented session.run, cleanup paths rewritten by Claude
+
+- 2026-11-24
+  DELEGATION.md: nemotron wrote the u2netp PoC script, a precedence bug and an unfair timing fixed in review
+
+- 2026-11-24
+  DELEGATION.md: row for the protobuf test model job (qjs-ort)
+
+- 2026-11-25
+  DELEGATION.md: row for the qjs-ort Session options job
+
+- 2026-11-25
+  DELEGATION.md: row for the qjs-ort inputs/outputs job (crash, borrowed handle released)
+
+- 2026-11-25
+  PROPOSALS.md: terminal.js truncate/wrap speed (found through ollama-repl's full-screen list)

@@ -82,6 +82,23 @@ Newest first inside each section. One precise line beats a paragraph.
 - [open] **`/system file ~/x` is not expanded**; expand `~` (error was "cannot read ~/...").
 - [open] **Context overflow after about 3 jobs** at `--num-ctx` 16384 with whole files attached to
   each prompt; clear automatically between `send` jobs, or attach only the files the job names.
+- [open] ollama-repl (owner qjs-lws, 2026-11-21): no failover. A gateway answer of 401 Invalid API key (freellm/auto) stops every prompt and every
+  `ollama-repl-ctl send` with a full header dump and 0 tokens. Wanted: on 401/403/402/429/5xx/timeout mark the candidate unviable for a
+  cool-down and continue on the next model or provider (last: local ollama) without the user; one-line status of the switch; headers only in
+  verbose. Handed to the qjs-lws session by the user's request; the first delegated job (consumer survey) waits for it.
+- [open] ollama-repl (owner qjs-lws, 2026-11-21, after the first failover install): a real job (11 tool calls) still dies. Candidate list ends
+  in a stale entry (dots3-note-preview: 404 model_not_found), which is treated as fatal; "gateway ran out of models" does not say why;
+  the history shrinks to "2 messages" after a switch; header dump still on errors; read_file cannot read outside the harness root.
+  Sent to qjs-lws with the logs (scratchpad job1.out, job1b.out); the delegated glassloom survey is resent after the next install.
+- [open] ollama-repl (owner qjs-lws, 2026-11-21, user request): /context, /model NAME and other model-free commands queue behind a running or
+  hung model request (a slow nvidia glm-5.3-flash reply blocked them for minutes); a steer line "stop" is sent to the model as a prompt
+  instead of only cancelling. Wanted: model-free commands run at once, /model aborts the request and re-sends to the new model, control
+  words cancel without a prompt (or an `ollama-repl-ctl cancel`), first-token timeout triggers the failover. Sent to qjs-lws.
+- [open] qjs-modules terminal.js (owner qjs-modules, 2026-11-25, from ollama-repl): truncate/wrap/stringWidth cost about 1.2-2 ms per line
+  (charWidth scanned range tables per character), so a 613-row full-screen list took 0.8 s per key. The cheap JS fix is in the qjs-modules
+  repo (truncate 613 lines 750 ms to 24 ms, wrap 1260 ms to 73 ms on an idle machine) but NOT installed yet: the install into
+  /usr/local/lib/quickjs waits for the user. Step 2 (native C stringWidth/stripAnsi/truncate/wrap and a truncateLines batch) is offered
+  by the qjs-modules session; re-measure with /tmp/prof.js-style timing before asking for it.
 
 ## Done / declined
 

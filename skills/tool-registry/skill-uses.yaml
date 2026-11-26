@@ -73,8 +73,9 @@ diet-coding:
 quickjs-native-bindings:
   - tool: extract-c
     when: "designing the JS API of a binding from a C library header"
-    how: "extract-c -l -p '^<lib>_' include ; extract-c -t -F struct,enum,typedef <hdr>      # surface + enum/flag sets + struct fields"
-    state: proposed
+    how: "extract-c -l -p '^<lib>_' include ; extract-c -t -F struct,enum,typedef <hdr>      # surface + enum/flag sets + struct fields; a vtable-style API (ONNX Runtime) has its functions in the .methods of the API struct, -l is empty"
+    state: tried
+    evidence: "2026-11-24 qjs-ort: onnxruntime_c_api.h, enums and the OrtApi struct (429 methods) listed, -l empty"
   - tool: extract-c
     when: "choosing class vs function layout; finding the functions that take/return a given struct (method candidates)"
     how: "extract-c -i -L start <hdr> -o ids.json ; jq on prototypes"

@@ -61,9 +61,10 @@ tools:
       - "-t on `struct buffer` (lib/buffer.h) gives size:null although all fields have sizes (trailing/unresolved member?). Do not trust total size for structs with null; sum fields."
       - "-S needs a clean git tree for -A (edits CMakeLists.txt, rewrites includes, git rm/add); exit 2 = warnings to decide (shared helpers or data, unprefixed names, globals, banners/trailing comments). It never replaces libc calls or fixes style: it lists libc calls per file (`libc:` lines). Header gets `/* */` placeholders; conditional `#ifdef X_H` blocks in the header stay verbatim."
       - "-S: a non-static function absent from the header and used by one function becomes static in that function's file; programs are added as the first lib of program(<prog> ...), tests/CMakeLists.txt link_libraries is only a reminder."
+      - "A vtable-style C API (ONNX Runtime: functions only as members of `struct OrtApi`, reached through `OrtGetApiBase()->GetApi()`) lists no functions: `-l [-p '^Ort'] onnxruntime_c_api.h` prints nothing. `-t -F struct` has them: the `OrtApi` entry carries them in `.methods` (429 in ORT 1.32, `size` 0), `-t -F enum` lists the enums (1.3 s for the 430 KB header)."
       - "Positional args are files or DIRs; a shell glob that matches nothing (src/*.c with nested dirs) just yields 'cannot read' / an exception."
       - "-J (join_lib): fixed 2026-11-03 (internal headers inlined, #if around includes kept); verified arena mmap path scan utf8 open str fmt byte hashmap compile with -I shish -I shish/lib. Exit code 2 remains for pre-existing warnings (mmap_unmap defined twice under #if, mmap_msync_wasi not in header). c-utils `dir` compiles only with -I c-utils -I c-utils/lib (needs str_dup, which shish str.h lacks). Installed /usr/local/bin/extract-c.js gets extract-c-split.js after the next qjs-modules cmake install; until then run quickjs/qjs-modules/utilities/extract-c.js."
-    verified: "2026-10-14 on shish src/ lib/"
+    verified: "2026-11-24 on onnxruntime_c_api.h (struct/enum), 2026-10-14 on shish src/ lib/"
 
   extract-comments:
     path: /usr/local/bin/extract-comments.js

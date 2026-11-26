@@ -242,9 +242,42 @@ Conventions to copy exactly, so code reads like the library:
   the `if`/`for`, one statement per line.
   **No braces around a one-statement body** of `if`/`else`/`for`/`while`: `if(remainder)` newline `remainder++;` and `while(cond && (0x03 & j))` newline `out[j++] = c;`. Braces only for two or more statements (or to disambiguate a dangling `else`).
   **Declarations only at the beginning of a block** (a brace group: function body, or the body of an `if`/`for`/`while`/bare `{ }`), before any statement. That is C89, so even Borland C++ 5.5 compiles it; we do not target such compilers, but they make a good test. No `for(size_t i = 0; ...)`, no declaration in the middle of a block; open a `{ }` group when a variable is needed only for a stretch of code.
+  **Scope a late variable in an extra block.** When a variable is first needed far from the top of its block (after lots of code), do not hoist it to the top and do not declare it mid-block: open a bare `{ }` at that point, declare it there, and use it only inside. Declare it bare, blank line after the declarations, and the folded test follows. One level of nesting, no more. Instead of `int i, fd;` at the top with `fd` used 40 lines later:
+  ```c
+  {
+    int i;
+
+    ...lots of code...
+
+    {
+      int fd;
+
+      if((fd = open_read(path)) == -1) {
+        builtin_error(argv, "cannot read /proc/vmstat");
+        return 1;
+      }
+    }
+  }
+  ```
   **Enums:** if the whole `typedef enum { A = 1, B = 2 } name;` fits in 78 columns, keep it on one line, without a trailing comma. If it does not, write it the way clang-format would, so nobody has to run it: `typedef enum {` on the first line, one enumerator per line indented 2 spaces, a trailing comma after the last one, then `} name;` in column 0.
   Initialize a variable in its declaration when the value is known there; do not declare it and assign it on a later line. A blank line separates the declarations from the statements that follow.
   **Fold an assignment into the test** when the variable is only set to be tested: write `if((i = address_scan(&p[s], &addr))) {` (extra parentheses mark the assignment as intended), not `i = address_scan(&p[s], &addr);` + blank line + `if(i) {`. Same for `while`. Do it whenever the whole `if(<cond>) {` (or `while(<cond>) {`) stays on one line of at most 78 columns; if it would not fit, keep the separate assignment. Do not fold when the variable is also needed between the assignment and the test, or when the condition already has several `&&`/`||` terms and readability suffers.
+  **Always fold a result that is tested right away, comparisons included.** This wins over "initialize in the declaration": declare the variable bare, then assign inside the test. Write `int fd;` + blank line + `if((fd = open_read(path)) == -1) {`, never `int fd = open_read(path);` + `if(fd == -1) {`. The extra parentheses stay.
+  **A block closing `}` is followed by a blank line,** unless the next line is another closing `}` (or `else`/`while` of the same statement, or a `case`/label). A statement directly after a `}` is wrong: put an empty line between `}` and `return 0;`, and likewise before any following statement.
+  **No trailing whitespace:** do not leave trailing whitespace after the closing `)` of a header line (`for(...) ` becomes `for(...)`).
+  Example, wrong then right:
+  ```c
+  while(*p && *p != ' ' && i < sizeof(line) - 1) {
+    line[i++] = *p++;
+  }
+  return 0;
+  ```
+  ```c
+  while(*p && *p != ' ' && i < sizeof(line) - 1)
+    line[i++] = *p++;
+
+  return 0;
+  ```
   Group declarations of the same base type at one scope into one declaration; pointers to that type join it with their own asterisks. Order within the line: names without an initializer first, then initialized ones from the simplest initializer to the most complex; a variable another initializer depends on comes before its dependant. Keep an initialized variable on its own line when the initializer is a call or expression that does not fit comfortably, when it has side effects whose order matters, when the line would pass about 80 columns, or when the group would hold more than about four names. Never merge types that differ in indirection depth or qualifiers (const, volatile) just to save a line.
   **Pointers and `const`:** the star hugs the type, `const char* in`, not `const char *in`. A pointer parameter that is only read is `const` (all inputs of `byte_*`/`str_*`).
   **Casts:** make signed/unsigned and width changes explicit, `(size_t)(t - in)`, with no space after the cast. Prefer `sizeof(*ptr)` to `sizeof(type)` so the size follows the variable.

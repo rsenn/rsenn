@@ -24,3 +24,7 @@
   added Specific over generic (from diet.pdf: argument-name test, named flag combinations, extend by adding functions, arrays first, no leftover debug code), linker/shared-library notes, static inline, malloc counting, profiling, copy returns length, measure-then-format
 - 2026-10-30
   rule 3 and section 3: libc calls are forbidden wherever libowfat, c-utils, shish or any djb/fefe-style tree has an alternative
+- 2026-11-26
+  code style: always fold a tested result into the if (declare bare, comparisons included), blank line after a block-closing brace, no trailing space after a header line
+- 2026-11-26
+  code style: a variable first needed far from the top of its block gets an extra bare { } block with its own declaration

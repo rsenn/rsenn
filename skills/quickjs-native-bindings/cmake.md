@@ -8,6 +8,7 @@ scope per file in `cmake/MANIFEST`, drift tool `scripts/cmake-sync.sh`.
 | File | Scope | Holds |
 |---|---|---|
 | `FindQuickJS.cmake` | all, synced | `find_quickjs()`: installation or built source tree; `configure_quickjs()` |
+| `quickjs-compat.h` | all, synced | the one-source-for-both-engines header (SKILL.md section 25); included as `<quickjs-compat.h>`, found through `QUICKJS_COMPAT_INCLUDE_DIR` |
 | `BuildQuickJS.cmake` | all, synced | `build_quickjs()`: clone/reuse + configure + build quickjs (`BUILD_QUICKJS`) |
 | `QuickJSModule.cmake` | all, synced | `quickjs_module_options()`, `config_module()`, `make_module()`, `compile_code()` |
 | `Deps.cmake` | qjs-modules for now, synced | generic, nothing quickjs-specific: toolchain prefix/includedir/libdir/pkgconfigdir and diversion of pkg-config and `find_*()`, dependency tree (`dep_declare`, `dep_resolve`, `dep_provide`, `dep_summary`) |
@@ -34,6 +35,20 @@ configured dirs, de-duplicated. A C file including both headers must include `<q
 
 Rule: compile and link refer to the **build** tree (headers, libs), run time (rpath, module dirs)
 refers to the **project's install dirs**. Never use `QUICKJS_LIBRARY_DIR` for `INSTALL_RPATH`.
+
+## Engine: vanilla or quickjs-ng
+
+`find_quickjs()` reads `QJS_VERSION_MAJOR/MINOR/PATCH` from the `quickjs.h` of `QUICKJS_SOURCES_ROOT` or the include
+dirs (only ng defines it) and sets `QUICKJS_NG`, `QUICKJS_ENGINE` (`vanilla`|`ng`), `QUICKJS_VERSION` (empty on
+vanilla), `QUICKJS_LIBRARY_NAME` (`quickjs`, `qjs` for ng) and, for ng with a build tree, `QUICKJS_LIBC_LIBRARY`
+(`libqjs-libc.a`, std/os). `QUICKJS_COMPAT_INCLUDE_DIR` is the directory of `quickjs-compat.h` (`cmake/` or one level
+above `cmake/deps/`); it is added with `include_directories()`. `pkg-config` is not tried for ng (no `.pc`).
+Select the engine: install prefix `-DBUILD_QUICKJS=OFF -DQUICKJS_PREFIX=<prefix>`, or a source tree
+`-DBUILD_QUICKJS=ON -DQUICKJS_SOURCES_ROOT=<tree>`, or `-DBUILD_QUICKJS=ON -DQUICKJS_ENGINE=ng` to clone quickjs-ng
+(`third_party/quickjs-ng` or `<build>/quickjs-ng-src`). Tested 2026-11-28: ng build tree, ng install prefix, vanilla
+installation. An installed ng lacks `quickjs-libc.h`, `cutils.h` and `libqjs-libc.a`. On ng `QUICKJS_LIBRARY` becomes the list
+`libqjs.so;libqjs-libc.a` (build tree) because libqjs does not export `js_std_*`. `qjsm.cmake` passes `-v -c` to qjsc only on
+the fork (`QJSC_BYTECODE_OPTIONS`).
 
 ## BUILD_QUICKJS
 

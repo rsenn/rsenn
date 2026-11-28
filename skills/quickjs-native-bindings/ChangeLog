@@ -71,3 +71,16 @@
 
 - 2026-11-25
   cmake/BuildQuickJS.cmake: quickjs_configure_args forwards CMAKE_SYSTEM_NAME and CMAKE_SYSROOT only when CMAKE_CROSSCOMPILING (a native Termux build was turned into a cross build), synced to qjs-ffi, glfw, lws, modules (cmake/deps), nanovg, opencv, ort, sound
+
+- 2026-11-28
+  section 25 quickjs-ng: compat header cmake/quickjs-compat.h (macros for JS_NewClassID/JS_IsArray/JS_IsError/JS_LoadModule, inline helpers for JS_NewArrayBuffer/JS_WriteObject2/JS_SetInterruptHandler), engine detection in FindQuickJS and QUICKJS_ENGINE in BuildQuickJS, cmake.md engine section, templates in sections 1 and 3 use the superset JS_NewClassID, header synced to all qjs-* projects, FindQuickJS to opencv/ort/sound and BuildQuickJS to ort
+- 2026-11-28
+  JS_IsBigInt(ctx, v) added to the compat header (ng dropped ctx), found building qjs-ffi; FindQuickJS gained the LINK_STATIC keep-library fix and the quickjs-config.h include-dir check, BuildQuickJS the Android forwarding and host qjsc of opencv/sound; qjs-ffi ported and tested on both engines
+- 2026-11-28
+  compat header: unicode_to_utf8/unicode_from_utf8 (standalone) and pstrcpy/pstrcat/strstart (to ng's js__ names when its cutils.h is on the include path) for ng; qjs-nanovg and qjs-glfw ported, both build and import on vanilla and ng
+- 2026-11-28
+  ng facts: no public JSRefCountHeader (refcount in allocator header), C++ must not include ng cutils.h; compat header gained JS_GetPropertyInternal/JS_SetPropertyInternal helpers and countof; qjs-imgui, qjs-ort, qjs-sound ported and built on both engines (sound: module_include_directories overwrote the include list, add QUICKJS_COMPAT_INCLUDE_DIR there)
+- 2026-11-28
+  quickjs-ng port protocol and findings in section 25: JS_CB_BOOL, JS_ToInt64Clamp, JS_IsUncatchableError, CONFIG_VERSION, has_suffix in the compat header; libqjs-libc.a appended to QUICKJS_LIBRARY on ng; lre_* hooks; qjsc has no -v/-c (qjsm.cmake QJSC_BYTECODE_OPTIONS); the sed-over-cmake/ pitfall; qjs-lws ported, qjs-modules compiles and links on ng (qjsm and the .js bytecode step not verified)
+- 2026-11-28
+  ng module evaluation is a promise: qjsm builtins with a top-level await are settled in jsm_builtin_init, rejected module promises become exceptions; module search on ng verified (qjsm's own search, no probe needed); qjs-modules builds and runs on ng and vanilla, node layer (URL, Blob, ...) loads on ng

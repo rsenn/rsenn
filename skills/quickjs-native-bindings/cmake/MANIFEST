@@ -18,3 +18,4 @@ Compat.cmake            *
 UseMultiArch.cmake      *
 Deps.cmake              qjs-modules qjs-sound
 qjsm-bytecode.cmake     qjs-modules
+quickjs-compat.h     *

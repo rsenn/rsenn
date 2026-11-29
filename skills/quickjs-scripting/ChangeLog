@@ -67,3 +67,5 @@
   noted fs.rmSync throwing on a missing path, os.exec without execve, and the AF_UNIX SockAddr length limit of this qjsm
 - 2026-11-20
   url gotcha: relative URL resolution is fixed in qjsm builds after 2026-11-20
+- 2026-11-29
+  fetch global needs /usr/local/lib/quickjs on QUICKJS_MODULE_PATH, and a script must process.exit after fetch

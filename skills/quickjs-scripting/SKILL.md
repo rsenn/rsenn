@@ -126,6 +126,10 @@ quickjs-only.
 - **Network globals**: `fetch`, `Request`, `Response`, `Headers`, `FormData`, `URL`, `AbortController`, `Bun.serve`
   exist on qjsm (built from qjs-modules after 2026-10-21) only when qjs-lws is in the module path, loaded on first
   use. Test for a global qjs-lws lacks (`typeof structuredClone`) to decide whether to `import 'globals'`, not `URL`.
+  **Setting `QUICKJS_MODULE_PATH` replaces the default path**, which holds `/usr/local/lib/quickjs` (the JS modules,
+  among them `fetch.js` and `lws/`): with only `.../x86_64-linux-gnu/quickjs` (the `.so` dir) `typeof fetch` is
+  `undefined` and `lws.fetch` is an undefined export. Leave the variable unset, or append `;/usr/local/lib/quickjs`
+  (checked 2026-11-29). After any `fetch` the process stays alive on qjsm: end the script with `process.exit(0)`.
 - **Intl**: qjsm (built from qjs-modules after 2026-10-21) has an English-only `Intl` global: every locale formats as
   en-US. Only `UTC`, fixed offsets (`'+05:30'`) and the local zone work as `timeZone`; `toLocaleString()` and
   `localeCompare()` do not use it, so call `Intl.NumberFormat`/`DateTimeFormat`/`Collator` directly for portable output.

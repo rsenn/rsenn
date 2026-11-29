@@ -6,6 +6,7 @@ export default {
   repo: 'rsenn/qjs-nanovg',
   branch: 'main',
   name: 'qjs-nanovg',
+  family: 'qjs',            // sites with the same family get a switcher menu in the header
   mark: 'NanoVG',
   tagline: 'Canvas-style 2D vector graphics for QuickJS',
   description: 'NanoVG antialiased OpenGL vector graphics as a loadable QuickJS module: paths, gradients, text, images, framebuffers. Also builds to WebAssembly for the browser.',

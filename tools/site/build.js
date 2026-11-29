@@ -180,6 +180,22 @@ const NAME = CONFIG.name || opts.site;
 const TAGLINE = CONFIG.tagline;
 const SEP = CONFIG.sep ?? ' — ';                  // title / footer separator (a site may ban the em dash)
 
+/* ------------------------------------------------------------ siblings */
+
+/* Sites that share config.family (qjs-ffi, qjs-lws, ...) get a menu in the header to switch between
+ * them. Every site of the family is read from sites/*, so a new site with the same family shows up
+ * in all the others at their next build. The links are relative (../<site>/) because every site
+ * lives under https://rsenn.github.io/<site>/ and in _site/<site>/ for the preview server. */
+const FAMILY = CONFIG.family || null;
+const SIBLINGS = [];
+
+if (FAMILY)
+  for (const n of listSites()) {
+    const c = n === opts.site ? CONFIG : (await import(SITES + '/' + n + '/site.config.js')).default;
+
+    if (c.family === FAMILY) SIBLINGS.push({ site: n, name: c.name || n, mark: c.mark || '', tagline: c.tagline || '' });
+  }
+
 /* ------------------------------------------------------------------ nav */
 
 const NAV = CONFIG.nav.map(g => ({ group: g.group, pages: g.pages.slice() }));
@@ -406,6 +422,27 @@ function shell({ title, root, body, cls, head }) {
   const topnav = CONFIG.topnav
     .map(([label, href]) => `<a href="${root}${escAttr(href)}">${escAttr(label)}</a>`)
     .join('\n    ');
+  const siblings =
+    SIBLINGS.length > 1
+      ? `\n  <details class="siblings">
+    <summary>${escAttr(CONFIG.familyLabel || FAMILY + '-*')}</summary>
+    <ul>
+${SIBLINGS.map(
+  x =>
+    `      <li><a href="${root}../${escAttr(x.site)}/index.html"${x.site === opts.site ? ' aria-current="true"' : ''}><span class="sibmark">${escAttr(x.mark)}</span> <b>${escAttr(x.name)}</b><small>${escAttr(x.tagline)}</small></a></li>`,
+).join('\n')}
+    </ul>
+  </details>`
+      : '';
+  const siblingScript = siblings
+    ? `document.addEventListener('click', function (e) {
+  document.querySelectorAll('details.siblings[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') document.querySelectorAll('details.siblings[open]').forEach(function (d) { d.removeAttribute('open'); });
+});
+`
+    : '';
   const search = CONFIG.search
     ? `\n  <div class="search">
     <input id="site-search" type="search" placeholder="Search docs… ( / )" autocomplete="off" spellcheck="false">
@@ -445,7 +482,7 @@ ${artCssLink}${theme}<link rel="icon" href="${root}assets/favicon.svg" type="ima
 ${head || ''}</head>
 <body class="${cls}" data-site="${escAttr(opts.site)}" data-root="${root}">
 ${wall}<header class="topbar">
-  <a class="brand" href="${root}index.html">${brandMark} <span class="brand-name">${escAttr(NAME)}</span></a>${search}
+  <a class="brand" href="${root}index.html">${brandMark} <span class="brand-name">${escAttr(NAME)}</span></a>${siblings}${search}
   <nav class="topnav">
     ${topnav}
     <a href="${GITHUB}" target="_blank" rel="noopener">GitHub</a>
@@ -458,7 +495,7 @@ ${body}
      <a href="${ENGINE_URL}">rsenn/rsenn tools/site</a>.</p>
 </footer>
 ${searchScripts}${artScripts}<script>
-document.querySelector('.themetoggle').addEventListener('click', function () {
+${siblingScript}document.querySelector('.themetoggle').addEventListener('click', function () {
   var d = document.documentElement;
   var dark = d.dataset.theme ? d.dataset.theme === 'dark'
     : matchMedia('(prefers-color-scheme: dark)').matches;

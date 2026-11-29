@@ -11,6 +11,7 @@ export default {
   repo: 'rsenn/qjs-lws',
   branch: 'main',
   name: 'qjs-lws',
+  family: 'qjs',            // sites with the same family get a switcher menu in the header
   mark: '{ }',
   tagline: 'libwebsockets bindings for QuickJS',
   description: 'HTTP/1.1, HTTP/2, WebSocket, raw TCP/UDP and TLS in a QuickJS module.',
@@ -34,7 +35,6 @@ export default {
         ['README.md', 'getting-started.html', 'Getting started'],
         ['doc/building.md', 'docs/building.html', 'Building'],
         ['doc/README.md', 'docs/index.html', 'API reference'],
-        ['ChangeLog.md', 'changelog.html', 'Changelog'],
       ],
     },
     {

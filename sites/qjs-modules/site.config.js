@@ -11,6 +11,7 @@ export default {
   repo: 'rsenn/qjs-modules',
   branch: 'main',
   name: 'qjs-modules',
+  family: 'qjs',            // sites with the same family get a switcher menu in the header
   mark: '{ }',
   tagline: 'The standard library QuickJS deserves',
   description: 'WHATWG/W3C/Node-shaped native modules and JS helpers for QuickJS.',
@@ -42,7 +43,6 @@ export default {
         ['doc/README.md', 'docs/index.html', 'API reference'],
         ['doc/runtime-compat.md', 'docs/runtime-compat.html', 'Node / Bun / Deno compatibility'],
         ['doc/api-compatibility.md', 'docs/api-compatibility.html', 'Standards compatibility'],
-        ['doc/api-compatibility-plan.md', 'docs/api-compatibility-plan.html', 'Compatibility roadmap'],
         ['doc/grammar.md', 'docs/grammar.html', 'Grammar'],
       ],
     },

@@ -11,6 +11,7 @@ export default {
   repo: 'rsenn/qjs-opencv',
   branch: 'main',
   name: 'qjs-opencv',
+  family: 'qjs',            // sites with the same family get a switcher menu in the header
   mark: '{ }',
   tagline: 'OpenCV bindings for QuickJS',
   description: 'Mat, contours, imgproc, calib3d, dnn and video I/O in a loadable QuickJS module.',

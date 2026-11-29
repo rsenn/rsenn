@@ -6,6 +6,7 @@ export default {
   repo: 'rsenn/qjs-ffi',
   branch: 'main',
   name: 'qjs-ffi',
+  family: 'qjs',            // sites with the same family get a switcher menu in the header
   mark: 'ffi',
   tagline: 'Call any C library from QuickJS',
   description: 'libffi and dlopen as a loadable QuickJS module: define C prototypes, call functions, pass callbacks, use ArrayBuffer classes as struct types, plus ready-made bindings for cairo, SDL2, freetype, libcurl and more.',

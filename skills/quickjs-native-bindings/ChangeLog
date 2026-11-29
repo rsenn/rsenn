@@ -84,3 +84,5 @@
   quickjs-ng port protocol and findings in section 25: JS_CB_BOOL, JS_ToInt64Clamp, JS_IsUncatchableError, CONFIG_VERSION, has_suffix in the compat header; libqjs-libc.a appended to QUICKJS_LIBRARY on ng; lre_* hooks; qjsc has no -v/-c (qjsm.cmake QJSC_BYTECODE_OPTIONS); the sed-over-cmake/ pitfall; qjs-lws ported, qjs-modules compiles and links on ng (qjsm and the .js bytecode step not verified)
 - 2026-11-28
   ng module evaluation is a promise: qjsm builtins with a top-level await are settled in jsm_builtin_init, rejected module promises become exceptions; module search on ng verified (qjsm's own search, no probe needed); qjs-modules builds and runs on ng and vanilla, node layer (URL, Blob, ...) loads on ng
+- 2026-11-29
+  added: an accessor must not read its own property name (recursion, pending exception)

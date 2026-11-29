@@ -69,3 +69,5 @@
   url gotcha: relative URL resolution is fixed in qjsm builds after 2026-11-20
 - 2026-11-29
   fetch global needs /usr/local/lib/quickjs on QUICKJS_MODULE_PATH, and a script must process.exit after fetch
+- 2026-11-29
+  added: timers fire at the qjsm -i prompt

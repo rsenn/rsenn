@@ -15,9 +15,9 @@ export default {
 
   // examples/: the GRU loop (with its 5 KB model) and the u2netp cut-out
   examples: {},
-  // pages: [{ out: 'play.html', body: 'play.html', title: 'Playground', cls: 'play' }],
-  // files: [{ src: 'build/wasm/app.wasm', out: 'assets/app.wasm', optional: true }],
-  // siteLinks: ['play.html'], // markdown links to these stay on the site
+  // the playground page is the project's own file; it talks to a server over a WebSocket
+  files: [{ src: 'lab/playground/play.html', out: 'play.html' }],
+  siteLinks: ['play.html'],
 
   // art: {
   //   logo: 'art/logo.svg',
@@ -30,6 +30,7 @@ export default {
     ['Guide', 'guide.html'],
     ['Lab', 'docs/lab.html'],
     ['API', 'docs/ort.html'],
+    ['Playground', 'play.html'],
     ['Examples', 'examples.html'],
   ],
 
@@ -44,7 +45,10 @@ export default {
     },
     {
       group: 'Tools',
-      pages: [['doc/lab.md', 'docs/lab.html', 'Lab and ort-shell']],
+      pages: [
+        ['doc/lab.md', 'docs/lab.html', 'Lab and ort-shell'],
+        ['doc/playground.md', 'docs/playground.html', 'The playground'],
+      ],
     },
     {
       group: 'Reference',

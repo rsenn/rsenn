@@ -123,6 +123,8 @@ quickjs-only.
   prefix (a directory: `EADDRINUSE`). Build the address from the raw struct (`new SockAddr(buf)`, family `setUint16(0,
   AF_UNIX, true)` then the path bytes), keep paths under that limit and check it at run time (checked 2026-11-19).
 - **Timing**: `import { performance } from 'perf_hooks'`; qjsm has no global.
+- **Timers fire while `qjsm -i` waits at the prompt** (checked 2026-11-29 with a `setTimeout` typed into a piped
+  session), so a REPL helper may run a `sleep`-driven loop in the background; top-level `await` works in `-i` too.
 - **Network globals**: `fetch`, `Request`, `Response`, `Headers`, `FormData`, `URL`, `AbortController`, `Bun.serve`
   exist on qjsm (built from qjs-modules after 2026-10-21) only when qjs-lws is in the module path, loaded on first
   use. Test for a global qjs-lws lacks (`typeof structuredClone`) to decide whether to `import 'globals'`, not `URL`.

@@ -1400,6 +1400,12 @@ meaningfully more machinery.
   `JS_FreeCStringRT`, only `JS_FreeCString(ctx, ...)`. Copy the bytes into `js_malloc` memory instead (Blob
   string parts). A native object holding refs to other JS objects (`JSValue` in its opaque) adds a `.gc_mark`
   that `JS_MarkValue`s them.
+- **An accessor must not read or write its own property name through `JS_GetPropertyStr`/`JS_SetPropertyStr`
+  (or a `property<T>()` helper) on `this_val`**: the getter/setter on the prototype is hit again and recurses
+  until the stack limit. A helper that swallows the failure leaves a pending exception, which surfaces as an
+  unrelated error at the end of the script, and the value is never stored (qjs-sound `AudioBufferSourceNode.loop`).
+  Keep the state in a differently named hidden property (`JS_DefinePropertyValueStr`, not enumerable) or in the
+  opaque struct, and read it with `JS_GetPropertyStr` + `JS_ToBool`, which does not throw on `undefined`.
 - **Leak check per operation without valgrind**: qjsm's at-exit pool is "possibly lost" noise even for
   `console.log(1)`. Run the same script twice with N and 25·N rounds under `qjsm -d` (dumps
   `JS_ComputeMemoryUsage` at exit) and `diff` the dumps: equal counts mean nothing leaks per round.

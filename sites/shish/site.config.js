@@ -68,10 +68,10 @@ export default {
   // Copied byte-for-byte out of the project checkout / this site dir.
   // `optional` skips a missing file (the wasm build is not always present).
   files: [
-    { src: 'build/emscripten-all/shish.js', out: 'assets/shish.js' },
-    { src: 'build/emscripten-all/shish.wasm', out: 'assets/shish.wasm' },
-    { src: 'build/emscripten-all/shutil.js', out: 'assets/shutil.js' },
-    { src: 'build/emscripten-all/shutil.wasm', out: 'assets/shutil.wasm' },
+    { src: 'build/emscripten-all/shish.js', out: 'assets/shish.js', optional: true },
+    { src: 'build/emscripten-all/shish.wasm', out: 'assets/shish.wasm', optional: true },
+    { src: 'build/emscripten-all/shutil.js', out: 'assets/shutil.js', optional: true },
+    { src: 'build/emscripten-all/shutil.wasm', out: 'assets/shutil.wasm', optional: true },
     { site: 'shutil-client.js', out: 'assets/shutil-client.js' },
     { site: 'fonts/vt323.woff2', out: 'assets/vt323.woff2' },
     { site: 'fonts/OFL.txt', out: 'assets/OFL-VT323.txt' },

@@ -16,7 +16,7 @@ export default {
   // examples/: the GRU loop (with its 5 KB model) and the u2netp cut-out
   examples: {},
   // the playground page is the project's own file; it talks to a server over a WebSocket
-  files: [{ src: 'lab/playground/play.html', out: 'play.html' }],
+  files: [{ src: 'lab/playground/play.html', out: 'play.html', optional: true }],
   siteLinks: ['play.html'],
 
   // art: {

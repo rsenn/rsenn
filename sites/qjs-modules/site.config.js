@@ -12,7 +12,7 @@ export default {
   branch: 'main',
   name: 'qjs-modules',
   family: 'qjs',            // sites with the same family get a switcher menu in the header
-  mark: '{ }',
+  mark: '∪',
   tagline: 'The standard library QuickJS deserves',
   description: 'WHATWG/W3C/Node-shaped native modules and JS helpers for QuickJS.',
   license: 'MIT',

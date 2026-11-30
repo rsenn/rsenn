@@ -429,7 +429,7 @@ function shell({ title, root, body, cls, head }) {
     <ul>
 ${SIBLINGS.map(
   x =>
-    `      <li><a href="${root}../${escAttr(x.site)}/index.html"${x.site === opts.site ? ' aria-current="true"' : ''}><span class="sibmark">${escAttr(x.mark)}</span> <b>${escAttr(x.name)}</b><small>${escAttr(x.tagline)}</small></a></li>`,
+    `      <li><a href="${root}../${escAttr(x.site)}/index.html"${x.site === opts.site ? ' aria-current="true"' : ''}><span class="sibmark${[...String(x.mark)].length > 3 ? ' long' : ''}">${escAttr(x.mark)}</span> <b>${escAttr(x.name)}</b><small>${escAttr(x.tagline)}</small></a></li>`,
 ).join('\n')}
     </ul>
   </details>`

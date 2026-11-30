@@ -7,7 +7,7 @@ export default {
   branch: 'main',
   name: 'qjs-sound',
   family: 'qjs',            // sites with the same family get a switcher menu in the header
-  mark: '♪',
+  mark: '🎘',
   tagline: 'Web Audio and audio libraries for QuickJS',
   description: 'LabSound as a Web Audio compatible AudioContext and OfflineAudioContext, plus STK, SndObj, PortAudio, PortMidi, libsndfile, libsamplerate, SoundTouch, Rubber Band and aubio as loadable QuickJS modules.',
   license: 'MIT',

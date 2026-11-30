@@ -12,7 +12,7 @@ export default {
   branch: 'main',
   name: 'qjs-lws',
   family: 'qjs',            // sites with the same family get a switcher menu in the header
-  mark: '{ }',
+  mark: '🗲',
   tagline: 'libwebsockets bindings for QuickJS',
   description: 'HTTP/1.1, HTTP/2, WebSocket, raw TCP/UDP and TLS in a QuickJS module.',
   license: 'MIT',

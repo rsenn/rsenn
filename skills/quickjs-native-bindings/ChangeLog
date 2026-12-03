@@ -86,3 +86,7 @@
   ng module evaluation is a promise: qjsm builtins with a top-level await are settled in jsm_builtin_init, rejected module promises become exceptions; module search on ng verified (qjsm's own search, no probe needed); qjs-modules builds and runs on ng and vanilla, node layer (URL, Blob, ...) loads on ng
 - 2026-11-29
   added: an accessor must not read its own property name (recursion, pending exception)
+- 2026-12-02
+  section 26: rules for modules that run on another engine through a QuickJS C API wrapper (NORM_TAG, C constructor prototype fallback, mirrored buffers, wasm exceptions)
+- 2026-12-03
+  section 26: function-pointer casts trap in wasm, values read after JS_FreeValue, class call hooks and iterator_next, double module registration, no job queue on a host that runs microtasks

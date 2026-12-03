@@ -41,3 +41,7 @@
 
 - 2026-11-25
   linux-glibc: clang+lld cross build recipe, UseMultiArch host triplet pitfall, SONAME install pitfall, qemu-user smoke test; sites.yaml raspi4 qjs_ort fact
+- 2026-12-02
+  emscripten: js-library serializes typed-array literals, -fwasm-exceptions for catching C++ throws, AudioWorklet environment flags, fixed memory
+- 2026-12-03
+  emscripten: function pointer casts trap (EMULATE_FUNCTION_POINTER_CASTS), undefined array element in a js-library literal

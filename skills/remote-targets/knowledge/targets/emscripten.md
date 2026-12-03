@@ -32,5 +32,12 @@ C/C++ to WebAssembly + JS glue. Definition: [../../targets.yaml](../../targets.y
 - `[seeded]` Sockets are emulated over WebSocket; no raw TCP. File system is in-memory (MEMFS) unless `NODERAWFS`/IDBFS/`-lnodefs.js`.
 - `[seeded]` `.wasm` must be served with `application/wasm` for streaming instantiation.
 
+- `[verified 2026-12-02]` An `$obj: {...}` literal in a `--js-library` is serialized: `new Float64Array(1)`, a typed array in it becomes `{}` (doubles silently lose bits); create typed arrays in an init function. Map/WeakMap literals survive.
+- `[verified 2026-12-02]` C++ `throw` aborts ("exception catching is not enabled") unless the binding TUs, the shim and the link use `-fwasm-exceptions`; objects of a static lib compiled without it still work (their frames are skipped, no cleanups).
+- `[verified 2026-12-02]` AudioWorkletGlobalScope (no window/process): `-sENVIRONMENT=web` alone aborts "shell environment detected"; link `-sENVIRONMENT=web,shell`, pass `Module.wasmBinary` (needs `-sINCOMING_MODULE_JS_API=wasmBinary,print,printErr,...`), no fetch. Simulated in a node `vm` context with only the ES builtins and WebAssembly. Recipe: js-engines `qjs-api-wrap/emscripten.mk`, NOTES.md "QuickJS C API on Emscripten".
+- `[verified 2026-12-02]` With `ALLOW_MEMORY_GROWTH=0` (`-sINITIAL_MEMORY`) the memory buffer never detaches, so a `HEAPU8.buffer` handed to JS stays valid.
+- `[verified 2026-12-03]` A call through a function pointer cast to another signature traps ("null function or function signature mismatch") where native tolerates it; `-sEMULATE_FUNCTION_POINTER_CASTS=1` at link time makes it work (larger, slower wasm).
+- `[verified 2026-12-03]` A `$name: [undefined]` array in a `--js-library` literal is serialized empty: initialize it in code, not in the literal.
+
 ## See also
 [wasi](wasi.md)

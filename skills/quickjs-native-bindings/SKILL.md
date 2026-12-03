@@ -2504,6 +2504,29 @@ table) instead of `<quickjs.h>`; `QUICKJS_NG` is defined by it on ng. Call-site 
   `LD_LIBRARY_PATH=<ng build> qjs -m` (ng's std is `import * as std from 'qjs:std'`, `std.gc()`), exercising a finalizer
   and an ArrayBuffer free once.
 
+## 26. A QuickJS C API on another engine (js-engines `qjs-api-wrap/`): rules for a module that must run there
+
+A binding that will be recompiled unmodified against such a wrapper (JSC, V8, SpiderMonkey, N-API, Emscripten) must not rely on engine
+internals. Verified 2026-12-02 on the Emscripten wrapper:
+- **Do not switch on `JS_VALUE_GET_TAG(v)` for numbers**: on NaN boxing (every wasm32 build) a double has an arbitrary tag; use
+  `JS_VALUE_GET_NORM_TAG` or `JS_IsNumber`/`JS_ToFloat64`.
+- **A C constructor has no own `prototype` until `JS_SetConstructor`.** A binding that reads `new_target.prototype` and falls back to
+  `JS_GetClassProto` (js_object_from_target) is right on QuickJS even when the constructor never calls `JS_SetConstructor` (stk `StkFrames`);
+  a wrapper whose functions are plain JS functions has to hide the default prototype for that fallback to work.
+- **Memory handed to JS with `JS_NewArrayBuffer(ptr, ...)` is only mirrored on engines whose buffers are not in the C heap**; do not keep a raw pointer
+  from `JS_GetArrayBuffer` past the call, and do not rely on JS and C seeing writes immediately.
+- A C++ binding that `catch`es library exceptions needs `-fwasm-exceptions` on Emscripten, or the first throw aborts the instance.
+
+Verified on the Emscripten flavour (qjs-modules as the driver, 2026-12-03):
+- WebAssembly traps on a function pointer called through a cast to another signature (a 1-argument finalizer called as a
+  2-argument one); native code does not notice. Fix the call, or link with `-sEMULATE_FUNCTION_POINTER_CASTS=1`.
+- Code that reads a value after `JS_FreeValue` while another reference keeps the object alive is legal natively: a shim that
+  frees the box at once breaks it; keep freed boxes until the outermost C call returns.
+- A class with a `call` hook (`JSClassDef.call`) has to be created as a JS function; `JS_CFUNC_iterator_next` returns the
+  value and `*pdone` (2 = the result object is ready), and the value is kept when done is 1.
+- Registering one module twice under different names (lexer already holds `Location`) aborts at `JS_NewClass` time.
+- A host that runs the microtasks cannot back `JS_ExecutePendingJob`: C code that spins on it to wait for a promise ends early.
+
 ## Reference map: where each pattern came from
 
 | Pattern | Primary source |

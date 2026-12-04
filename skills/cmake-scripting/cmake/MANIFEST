@@ -1,0 +1,16 @@
+# the pattern files of this skill: <file> <origin copy it was adopted from> <date adopted>
+#
+# Adopted as they were: the newest copy under ~/Sources/*/cmake/ at the time (ls -td). The file
+# here is canonical; `scripts/cmake-index drift` shows whether the origin still equals it.
+# Copies in projects are not synchronised by a script (the shared layer of the qjs-* projects is
+# kept by quickjs-native-bindings/scripts/cmake-sync.sh; its MANIFEST lists Functions, Checks and
+# Compat without a canonical copy, these are those).
+
+ApplyPatches.cmake   ~/Sources/qjs-sound/cmake/ApplyPatches.cmake    2026-12-04
+CCache.cmake         ~/Sources/qjs-opencv/cmake/CCache.cmake         2026-12-04
+CheckFlags.cmake     ~/Sources/qjs-opencv/cmake/CheckFlags.cmake     2026-12-04
+Checks.cmake         ~/Sources/shish/cmake/Checks.cmake              2026-12-04
+Compat.cmake         ~/Sources/qjs-ort/cmake/Compat.cmake            2026-12-04
+Functions.cmake      ~/Sources/qjs-lws/cmake/Functions.cmake         2026-12-04
+MoreFunctions.cmake  ~/Sources/qjs-opencv/cmake/MoreFunctions.cmake  2026-12-04
+Options.cmake        ~/Sources/qjs-modules/cmake/Options.cmake       2026-12-04

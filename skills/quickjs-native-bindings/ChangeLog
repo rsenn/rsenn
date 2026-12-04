@@ -90,3 +90,5 @@
   section 26: rules for modules that run on another engine through a QuickJS C API wrapper (NORM_TAG, C constructor prototype fallback, mirrored buffers, wasm exceptions)
 - 2026-12-03
   section 26: function-pointer casts trap in wasm, values read after JS_FreeValue, class call hooks and iterator_next, double module registration, no job queue on a host that runs microtasks
+- 2026-12-03
+  section 16: a wrapped sub-object its C++ parent owns (unique_ptr with an owns-flag deleter, parent kept alive by a hidden property); section 19: check a bound DSP class against its textbook response, work library defects around in a subclass, run the test under valgrind

@@ -3,6 +3,7 @@
 open work on the skills themselves, newest first. tool improvements live in tool-registry/PROPOSALS.md until approved
 into a tool project's TODO.md. when an item is done, delete it and note it in the ChangeLog of the skill it touched.
 
+- cmake-scripting: add an install-time helper that copies a script and rewrites its relative imports for the installed layout (asked 2026-12-04, qjs-ort `tools/dump-nnw.js`: `'../nn/nn.js'` becomes `'../share/qjs-ort/nn/nn.js'` in bin/); qjs-ort's own convention (script under share/qjs-ort/tools, launcher in bin) needs none. Also reconcile the names defined in two files (`scripts/cmake-index dups`) and decide where the quickjs-native-bindings MANIFEST entries Functions/Checks/Compat point now
 - run qtool --check after every qjs-modules reinstall and update status/verified dates in tool-registry/tools.yaml
 - decide between runtime-diff and qjs-ffi-describe (overlap), see tool-registry/PROPOSALS.md
 - ChangeLog files exist for tool-registry, diet-coding, quickjs-native-bindings, quickjs-scripting, github-pages, release-management, remote-targets; create one in any other skill the first time it is changed

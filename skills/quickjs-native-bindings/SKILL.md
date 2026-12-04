@@ -1386,6 +1386,11 @@ meaningfully more machinery.
   any later use-after-delete is caught by the ordinary opaque-NULL check,
   and the (no-op) finalizer has nothing left to double-free even in
   principle.
+- **A JS object for a sub-object its C++ parent owns (SndObj `Hilb::real`/`imag`)**: do not wrap the raw pointer in
+  the class's owning pointer. Give the opaque a `unique_ptr<T, D>` whose deleter has an `owns` flag
+  (`struct D { bool owns = true; void operator()(T* p) const { if(owns) delete p; } }`; the constructors keep
+  `reset(new X)`, the sub-object is made with `D{false}`), and keep the parent alive from the child through a hidden
+  property (`__owner`), so the child never outlives it.
 - **For a C++ object placement-constructed into raw `js_mallocz` memory,
   always call its destructor explicitly before `js_free_rt`** (see
   section 9). `js_free_rt` alone never runs a C++ destructor.
@@ -1570,6 +1575,14 @@ work done:
    `cvptr` smart-pointer footgun (section 9) produces no visible symptom
    from plain JS and will not be caught by "did it crash," only by a
    tool that actually watches allocations.
+   **Check a wrapped DSP/library class against its definition, not only "it produced samples"**: gain of a filter at
+   two frequencies against the textbook formula, a convolution against the direct sum, a quadrature pair against its
+   correlation. Of 22 newly bound SndObj classes, 8 (Pluck, Hilb, Balance, the four Butterworth filters, Convol) were silent or
+   wrong upstream (an undefined `m_count--` in a noise source, a summed output, `0 * HUGE_VAL` = NaN, a misplaced
+   coefficient, a doubled normalisation); a smoke test that only checks "finite output" passes most of them. Work around such a defect in a subclass of the library class that overrides the broken
+   method (a header `<lib>-fixes.hpp`, one `BUGS` entry each), not in the vendored source.
+   Run the test once under `valgrind -q --leak-check=no qjsm test.js` (about 5 minutes for 60 tests): it found
+   one-past-the-end writes in library code the tests never noticed.
 5. **When something hangs instead of crashing, reach for `qjsm-debugger`
    (or `qjs-debugger` under plain `qjs`) instead of guessing.** It's a
    gdb-style source debugger for QuickJS (`qjsm-debugger --help` for the

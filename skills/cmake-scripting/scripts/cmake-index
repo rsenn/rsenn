@@ -1,0 +1,38 @@
+#!/bin/bash
+# cmake-index - list the functions and macros of the pattern files, and the names defined twice.
+#
+#   cmake-index            one line per file: its functions and macros
+#   cmake-index dups       names defined in more than one file (cmake names are case-insensitive)
+#   cmake-index where NAME the files and lines that define NAME
+#   cmake-index drift      per file: whether the origin project's copy still equals this one
+#
+# The pattern files are ../cmake/*.cmake, their origins are in ../cmake/MANIFEST.
+
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+cd "$here/cmake" || exit 1
+
+defs() { # file -> "name line" per definition, lower case name
+  grep -n -i -E '^[[:space:]]*(function|macro)[[:space:]]*\(' "$1" |
+    sed -E 's/^([0-9]+):[[:space:]]*[A-Za-z]+[[:space:]]*\([[:space:]]*([A-Za-z0-9_]+).*/\L\2 \1/'
+}
+
+case "${1:-list}" in
+list)
+  for f in *.cmake; do
+    printf '%-20s' "$f"
+    defs "$f" | awk '!s[$1]++ { printf "%s ", $1 }'
+    echo
+  done ;;
+dups)
+  for f in *.cmake; do defs "$f" | awk -v f="$f" '!s[$1]++ { print $1, f }'; done |
+    sort | awk '{ n[$1]++; w[$1] = w[$1] " " $2 } END { for (k in n) if (n[k] > 1) print k ":" w[k] }' | sort ;;
+where)
+  for f in *.cmake; do defs "$f" | awk -v f="$f" -v n="$(echo "$2" | tr A-Z a-z)" '$1 == n { print f ":" $2 }'; done ;;
+drift)
+  grep -vE '^\s*(#|$)' MANIFEST | while read -r file origin _; do
+    o=${origin/#\~/$HOME}
+    if [ ! -f "$o" ]; then echo "$file  origin missing: $origin"; elif cmp -s "$file" "$o"; then echo "$file  same"; else echo "$file  differs from $origin"; fi
+  done ;;
+*) sed -n '2,9p' "$0" ;;
+esac

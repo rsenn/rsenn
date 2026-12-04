@@ -64,3 +64,11 @@ Rating: 5 = reach for it routinely, 3 = good when the situation fits, 1 = skip.
 7. **Sharpest gap:** no tool diffs two *API versions* (extract-c output at tag A vs B) or two
    *C vs JS surfaces* (binding completeness). Both are one `diff`/`jq` over extract-c JSON today;
    if used often, a small `api-diff.js` in qjs-modules would be the natural next tool (PROPOSALS).
+
+## scummvm-tools (native, group `scummvm`)
+
+42 adventure-game format tools built from ~/Sources/scummvm-tools and installed to /usr/local/bin
+(2026-12-04): the de* script decompilers, extract_*/saga_*/construct_mohawk archive tools,
+the grim_* asset tools and scummvm-tools-cli. All `unverified`/rating 1-3: only builds and usage
+lines checked. `descumm` is the patched build from ~/Sources/descumm-patched, never the scummvm-tools
+one. `decompile` (needs compiled Boost.ProgramOptions) and the wx GUI were not built.

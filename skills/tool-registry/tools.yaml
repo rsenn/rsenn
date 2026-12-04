@@ -28,6 +28,8 @@ env:
     qjs-debugger: ~/Sources/quickjs/qjs-debugger
     qjs-ffi: ~/Sources/quickjs/qjs-ffi             # installs tools to /usr/local/share/qjs-ffi/tools/
     qjs-lws: ~/Sources/quickjs/qjs-lws
+    scummvm-tools: ~/Sources/scummvm-tools        # make; install: copy binaries, skip descumm (patched one lives in descumm-patched)
+    descumm-patched: ~/Sources/descumm-patched
   todo_file: "<project>/TODO.md"                   # where approved proposals go (the entry's project)
   other_runtimes: [node, bun, deno]                # present on this machine (runtime-diff)
 
@@ -706,3 +708,541 @@ tools:
     gotchas:
       - "Only --help was run, on a PE file it prints the usage again."
     verified: "2026-11-14 --help"
+
+  # --- scummvm-tools (built 2026-12-04, source ~/Sources/scummvm-tools, installed to /usr/local/bin) ---
+
+  descumm:
+    path: /usr/local/bin/descumm
+    project: scummvm-tools
+    group: scummvm
+    rating: 3
+    status: unverified
+    what: "SCUMM script decompiler (patched build: if/else reconstruction, -j disables it). NOT the scummvm-tools one: do not overwrite /usr/local/bin/descumm from the scummvm-tools build."
+    modes:
+      usage: descumm -5 script.dmp
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  detwine:
+    path: /usr/local/bin/detwine
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Decompiler for Twine (Little Big Adventure) scripts."
+    modes:
+      usage: detwine --help
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  decine:
+    path: /usr/local/bin/decine
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Cine engine script decompiler: decine -prc|-rel VERSION FILE."
+    modes:
+      usage: decine -prc FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  degob:
+    path: /usr/local/bin/degob
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Gob engine .tot script decompiler: degob VERSION FILE.tot [-o OFFSET] [--lib]."
+    modes:
+      usage: degob VERSION FILE.tot
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  dekyra:
+    path: /usr/local/bin/dekyra
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Kyrandia script decompiler."
+    modes:
+      usage: dekyra FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  demacs2:
+    path: /usr/local/bin/demacs2
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "MACS2 script decompiler."
+    modes:
+      usage: demacs2 FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  deprince:
+    path: /usr/local/bin/deprince
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Prince engine script decompiler."
+    modes:
+      usage: deprince FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  desword2:
+    path: /usr/local/bin/desword2
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Broken Sword 2 script decompiler."
+    modes:
+      usage: desword2 FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  scummvm-tools-cli:
+    path: /usr/local/bin/scummvm-tools-cli
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Umbrella CLI for the extract/compress tools, auto-detects the tool from the input."
+    modes:
+      usage: scummvm-tools-cli --list ; scummvm-tools-cli --tool NAME [-o OUT] FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_mohawk:
+    path: /usr/local/bin/extract_mohawk
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract resources of Mohawk archives (Myst, Riven, ...)."
+    modes:
+      usage: extract_mohawk [options] ARCHIVE [TAG ID]
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  construct_mohawk:
+    path: /usr/local/bin/construct_mohawk
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Rebuild a Mohawk archive from binary resource files."
+    modes:
+      usage: construct_mohawk [options] ARCHIVE FILE...
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_gob_cdi:
+    path: /usr/local/bin/extract_gob_cdi
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract Gob CD-i files."
+    modes:
+      usage: extract_gob_cdi FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_macs2:
+    path: /usr/local/bin/extract_macs2
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "MACS2 resource extractor."
+    modes:
+      usage: extract_macs2 FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  create_macs2_translation:
+    path: /usr/local/bin/create_macs2_translation
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "MACS2 translation file creator."
+    modes:
+      usage: create_macs2_translation FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_ngi:
+    path: /usr/local/bin/extract_ngi
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract Full Pipe (NGI) archives."
+    modes:
+      usage: extract_ngi FILE OUTDIR
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_hadesch:
+    path: /usr/local/bin/extract_hadesch
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract Hades Challenge resources."
+    modes:
+      usage: extract_hadesch INFILE OUTDIR
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_hadesch_img:
+    path: /usr/local/bin/extract_hadesch_img
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Convert Hades Challenge images (--png)."
+    modes:
+      usage: extract_hadesch_img [--png] INFILE OUTDIR
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_lokalizator:
+    path: /usr/local/bin/extract_lokalizator
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract Lokalizator archives."
+    modes:
+      usage: extract_lokalizator INFILE OUTDIR
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_mps:
+    path: /usr/local/bin/extract_mps
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract MPS archives."
+    modes:
+      usage: extract_mps BASENAME OUTDIR
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_obb:
+    path: /usr/local/bin/extract_obb
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract Android OBB expansion files."
+    modes:
+      usage: extract_obb FILE OUTDIR
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  extract_lfg:
+    path: /usr/local/bin/extract_lfg
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Extract LFG volumes."
+    modes:
+      usage: extract_lfg OUTDIR VOLUMES
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  gob_loadcalc:
+    path: /usr/local/bin/gob_loadcalc
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Gob load calculator (level/health)."
+    modes:
+      usage: gob_loadcalc LEVEL HEALTH
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  msn_convert_mod:
+    path: /usr/local/bin/msn_convert_mod
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Interactive converter for Mission Supernova MOD data."
+    modes:
+      usage: msn_convert_mod
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  saga_unpack:
+    path: /usr/local/bin/saga_unpack
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Unpack SAGA engine resource files."
+    modes:
+      usage: saga_unpack FILE
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  saga_unpack_amiga:
+    path: /usr/local/bin/saga_unpack_amiga
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Unpack SAGA Amiga resources."
+    modes:
+      usage: saga_unpack_amiga BASEFILE OUTDIR
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  create_sjisfnt:
+    path: /usr/local/bin/create_sjisfnt
+    project: scummvm-tools
+    group: scummvm
+    rating: 2
+    status: unverified
+    what: "Create a Shift-JIS font file (FreeType + iconv)."
+    modes:
+      usage: create_sjisfnt FONT
+    gotchas:
+      - "Installed by `make` + copy in ~/Sources/scummvm-tools (./configure first); --help is not a real option for most of them, they treat it as a file name and print an error or usage."
+    verified: "2026-12-04 built and installed, usage line only"
+
+  grim_animb2txt:
+    path: /usr/local/bin/grim_animb2txt
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (animb2txt)."
+    modes:
+      usage: "grim_animb2txt FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_bm2bmp:
+    path: /usr/local/bin/grim_bm2bmp
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (bm2bmp)."
+    modes:
+      usage: "grim_bm2bmp FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_cosb2cos:
+    path: /usr/local/bin/grim_cosb2cos
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (cosb2cos)."
+    modes:
+      usage: "grim_cosb2cos FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_delua:
+    path: /usr/local/bin/grim_delua
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (delua)."
+    modes:
+      usage: "grim_delua FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_diffr:
+    path: /usr/local/bin/grim_diffr
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (diffr)."
+    modes:
+      usage: "grim_diffr FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_imc2wav:
+    path: /usr/local/bin/grim_imc2wav
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (imc2wav)."
+    modes:
+      usage: "grim_imc2wav FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_int2flt:
+    path: /usr/local/bin/grim_int2flt
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (int2flt)."
+    modes:
+      usage: "grim_int2flt FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_luac:
+    path: /usr/local/bin/grim_luac
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (luac)."
+    modes:
+      usage: "grim_luac FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_meshb2obj:
+    path: /usr/local/bin/grim_meshb2obj
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (meshb2obj)."
+    modes:
+      usage: "grim_meshb2obj FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_mklab:
+    path: /usr/local/bin/grim_mklab
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (mklab)."
+    modes:
+      usage: "grim_mklab FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_patchex:
+    path: /usr/local/bin/grim_patchex
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (patchex)."
+    modes:
+      usage: "grim_patchex FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_patchr:
+    path: /usr/local/bin/grim_patchr
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (patchr)."
+    modes:
+      usage: "grim_patchr FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_set2fig:
+    path: /usr/local/bin/grim_set2fig
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (set2fig)."
+    modes:
+      usage: "grim_set2fig FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_setb2set:
+    path: /usr/local/bin/grim_setb2set
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (setb2set)."
+    modes:
+      usage: "grim_setb2set FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_sklb2txt:
+    path: /usr/local/bin/grim_sklb2txt
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (sklb2txt)."
+    modes:
+      usage: "grim_sklb2txt FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_til2bmp:
+    path: /usr/local/bin/grim_til2bmp
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (til2bmp)."
+    modes:
+      usage: "grim_til2bmp FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_unlab:
+    path: /usr/local/bin/grim_unlab
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (unlab)."
+    modes:
+      usage: "grim_unlab FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"
+
+  grim_vima:
+    path: /usr/local/bin/grim_vima
+    project: scummvm-tools
+    group: scummvm
+    rating: 1
+    status: unverified
+    what: "Grim Fandango / Monkey 4 asset tool (vima)."
+    modes:
+      usage: "grim_vima FILE... (run without args for usage)"
+    verified: "2026-12-04 built and installed, not run"

@@ -130,3 +130,5 @@
   move-modules: lib-regroup mode, gotchas (own imports and comments rewritten, depth-assuming cmake/glob text is not), dry-run evidence on ollama-repl
 - 2026-11-26
   move-modules: real run on ollama-repl (state tried), gotcha about untracked files and the half-applied refusal
+- 2026-12-04
+  registered the scummvm-tools binaries (group scummvm, status unverified) and the patched descumm in tools.yaml, section in ASSESSMENT.md

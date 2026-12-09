@@ -132,3 +132,5 @@
   move-modules: real run on ollama-repl (state tried), gotcha about untracked files and the half-applied refusal
 - 2026-12-04
   registered the scummvm-tools binaries (group scummvm, status unverified) and the patched descumm in tools.yaml, section in ASSESSMENT.md
+- 2026-12-09
+  registered miditool (qjs-sound, group midi, status partial) in tools.yaml; qjs-sound added to source_projects

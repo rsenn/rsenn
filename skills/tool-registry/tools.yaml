@@ -28,6 +28,7 @@ env:
     qjs-debugger: ~/Sources/quickjs/qjs-debugger
     qjs-ffi: ~/Sources/quickjs/qjs-ffi             # installs tools to /usr/local/share/qjs-ffi/tools/
     qjs-lws: ~/Sources/quickjs/qjs-lws
+    qjs-sound: ~/Sources/quickjs/qjs-sound         # miditool (build target miditool, install: cp to /usr/local/bin)
     scummvm-tools: ~/Sources/scummvm-tools        # make; install: copy binaries, skip descumm (patched one lives in descumm-patched)
     descumm-patched: ~/Sources/descumm-patched
   todo_file: "<project>/TODO.md"                   # where approved proposals go (the entry's project)
@@ -1246,3 +1247,25 @@ tools:
     modes:
       usage: "grim_vima FILE... (run without args for usage)"
     verified: "2026-12-04 built and installed, not run"
+
+  # --- miditool (qjs-sound, third_party/midifile tools as one binary) ---
+
+  miditool:
+    path: /usr/local/bin/miditool
+    project: qjs-sound
+    group: midi
+    rating: 3
+    status: partial
+    what: >-
+      The ~60 command-line tools of craigsapp/midifile (midi2notes, smfdur, timeinfo, temper, type0, vlv,
+      midicat, ...) as ONE native binary with subcommands. `miditool list` prints the names.
+    modes:
+      list: miditool list
+      run: miditool <tool> [options] [file.mid...]
+      help: miditool <tool> --help   # prints the tool's options (mapped to the library's --options)
+    gotchas:
+      - "Not installed by `cmake --install` unless the project is installed; the CMake target is `miditool` (renamed from qjs-miditool 2026-12-09)."
+      - "Tools without an option parser (createmidifile, createmidifile2, echomidi) print only a usage line for --help."
+      - "Only --help is mapped, not -h (some tools define their own -h)."
+      - "A tool with no defined options (timeinfo) prints just the usage header for --help."
+    verified: "2026-12-09 --help on temper, timeinfo, echomidi"

@@ -29,6 +29,7 @@ export default {
     ['Containers', 'docs/containers.html'],
     ['WASM', 'docs/wasm.html'],
     ['Playground', 'play.html'],
+    ['Live shell', 'live.html'],
   ],
 
   // Site map: [markdown source in the project checkout, output path, sidebar label].
@@ -63,6 +64,7 @@ export default {
   // Hand-written pages, not generated from markdown.
   pages: [
     { out: 'play.html', body: 'play.html', title: 'Playground', cls: 'play' },
+    { out: 'live.html', body: 'live.html', title: 'Live shell', cls: 'play' },
   ],
 
   // Copied byte-for-byte out of the project checkout / this site dir.
@@ -73,10 +75,26 @@ export default {
     { src: 'build/emscripten-all/shutil.js', out: 'assets/shutil.js', optional: true },
     { src: 'build/emscripten-all/shutil.wasm', out: 'assets/shutil.wasm', optional: true },
     { site: 'shutil-client.js', out: 'assets/shutil-client.js' },
+
+    // Live shell (live.html): wasi-sdk build + host from the checkout, then vendored
+    // third-party files (MIT; licences next to them). Pinned: @xterm/xterm 6.0.0,
+    // @xterm/addon-fit 0.11.0, coi-serviceworker 0.1.7 (must sit at the site root
+    // so its scope covers the pages; it adds COOP/COEP that GitHub Pages cannot send).
+    { src: 'build/wasi-tty/shish-web.wasm', out: 'assets/shish-web.wasm', optional: true },
+    { src: 'web/wasi-host.js', out: 'assets/wasi-host.js', optional: true },
+    { src: 'web/wasi-host-idb.js', out: 'assets/wasi-host-idb.js', optional: true },
+    { site: 'shell-worker.js', out: 'assets/shell-worker.js' },
+    { site: 'vendor/xterm.js', out: 'assets/xterm.js' },
+    { site: 'vendor/xterm.css', out: 'assets/xterm.css' },
+    { site: 'vendor/addon-fit.js', out: 'assets/addon-fit.js' },
+    { site: 'vendor/LICENSE-xterm.txt', out: 'assets/LICENSE-xterm.txt' },
+    { site: 'vendor/LICENSE-addon-fit.txt', out: 'assets/LICENSE-addon-fit.txt' },
+    { site: 'vendor/coi-serviceworker.js', out: 'coi-serviceworker.js' },
+    { site: 'vendor/LICENSE-coi-serviceworker.txt', out: 'assets/LICENSE-coi-serviceworker.txt' },
     { site: 'fonts/vt323.woff2', out: 'assets/vt323.woff2' },
     { site: 'fonts/OFL.txt', out: 'assets/OFL-VT323.txt' },
   ],
 
   // Markdown links to these paths stay site-local instead of going to github.com.
-  siteLinks: ['play.html'],
+  siteLinks: ['play.html', 'live.html'],
 };

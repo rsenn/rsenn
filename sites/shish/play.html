@@ -211,6 +211,19 @@ return edits;</textarea>
       btn.disabled = false;
       btn.textContent = 'run';
     },
+    instantiateWasm: function (imports, successCallback) {
+      if (!imports.env) imports.env = {};
+      imports.env.__syscall_fchownat = function () { return 0; };
+
+      WebAssembly.instantiateStreaming(fetch('assets/shish.wasm'), imports)
+        .then(function (result) {
+          successCallback(result.instance, result.module);
+        })
+        .catch(function (err) {
+          console.error('WASM instantiation failed:', err);
+        });
+      return {};
+    },
   };
 
   btn.addEventListener('click', function () {

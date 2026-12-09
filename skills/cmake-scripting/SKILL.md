@@ -27,14 +27,68 @@ Whenever work under this skill teaches something it does not already say, edit t
   you changed here. Log every change in `ChangeLog` (hyphen bullet with the date, then the text on the next line
   indented by 2 spaces, lowercase, newest last)
 
-## Before writing a helper
+## The work loop (every cmake task under this skill)
 
-1. `scripts/cmake-index` lists the functions and macros per file; `scripts/cmake-index where NAME` finds one;
-   `grep -n NAME cmake/*.cmake` finds a use. A task that is "set operations on a list", "make an identifier from a
-   flag", "check a compiler flag and add it", "turn a feature check into a `-DHAVE_X`" is probably here.
-2. If a helper is there, copy its file, do not copy the function out of it: the files are kept whole so they can be
-   compared with `scripts/cmake-index drift` and with `diff`.
-3. If none fits, write it in the project, then decide whether it belongs here (see "Adding a pattern").
+1. **Look first.** `scripts/cmake-index where NAME`, `scripts/cmake-index` and `grep -n` over `cmake/*.cmake` find a
+   pattern for the chore at hand. A chore that is "set operations on a list", "an identifier from a flag", "check a
+   compiler flag and add it", "turn a feature check into a `-DHAVE_X`" is probably here.
+2. **Use what exists.** Copy the whole pattern file into the project's `cmake/` and `include()` it; do not copy a
+   function out of it (the files stay whole so `diff` and `scripts/cmake-index drift` keep working). If the project
+   already has its own copy that is newer or better, bring the improvement back into this skill (`diff` the two,
+   merge into the canonical file, update `MANIFEST`) instead of leaving two versions.
+3. **Otherwise write it in the project**, as a function or macro with a header comment (below).
+4. **Review for reuse before the task ends.** Run the test under "Is it generic enough?". If it passes, add it to
+   this skill (see "Where a new helper goes" and "Adding a pattern") in the same task, without asking, and say in the
+   reply what went where. If it fails, leave it in the project and say nothing more.
+
+## Is it generic enough?
+
+Add a helper to the repository only if all of these hold:
+
+- no project name, target name, path or variable of the project is in its body (they come in as arguments or are
+  found with the standard variables)
+- the chore is one that other projects meet: it occurs in more than one of the author's projects, or it is a known
+  recurring CMake chore (probing a flag, rewriting a file at install time, generating a launcher, an option with side
+  effects, a list operation)
+- it does one thing and takes its inputs as arguments; its output goes to a named variable or a named file
+- it was run in a scratch project (or with `cmake -P`) and its result checked, including the failure case
+- it does not duplicate a name already defined (`scripts/cmake-index where NAME` and `dups`); if it improves one,
+  change that one
+
+A helper that is only a glue step of one build (a custom target for one tool, a list of this project's sources)
+stays in the project.
+
+## Where a new helper goes
+
+Decide in this order; the first rule that matches wins.
+
+1. **It runs in script mode** (`cmake -P`, `install(SCRIPT)`, `PATCH_COMMAND`): a new file of its own, named
+   `<Verb><Noun>.cmake` (`ApplyPatches.cmake`), because a script has no project and cannot share a file that calls
+   project commands.
+2. **It integrates one external tool or build step** (a compiler cache, a launcher generator, a packager): a file of
+   its own named for the tool (`CCache.cmake`). A second helper for the same tool goes in that file.
+3. **Otherwise by what it does**, into the file whose scope it matches:
+
+| File | Scope: a helper goes here when it ... | Does not go here |
+|---|---|---|
+| `Functions.cmake` | works on CMake values only, needs no compiler and no project: list and set operations, string escaping and splitting, path operations, printing, dumping and `message` helpers, environment variables, cache-argument forwarding | anything that probes the compiler or the system |
+| `CheckFlags.cmake` | probes one compiler or linker flag and appends it to a variable (`check_*_flag`) | probes for headers, functions, types or libraries |
+| `Checks.cmake` | probes the system (headers, functions, types, libraries, platform) and defines a `HAVE_*`-style macro or variable | flag probes that append to a flags variable; user options |
+| `Options.cmake` | is an `option_*` macro: an `option()` together with the definitions, flags and variables it switches | a check without an option |
+| `Install.cmake` | produces a file at install time, when the prefix is known: rewriting a script's imports, generating a launcher (rule 4) | build-time steps |
+| `CCache.cmake` and any tool file | belongs to that one tool (rule 2) | other tools |
+| `Compat.cmake` | exists so a project written against another project's function names configures (aliases, case helpers such as `decamelize`, shims for older CMake) | new general helpers: put those in the topical file above |
+| `MoreFunctions.cmake` | nothing new: it is an overflow file whose names overlap `Functions.cmake` and `Compat.cmake` (see `dups`); new helpers go to the topical file | everything |
+
+4. **No file fits and the helper belongs to a topic with at least two related helpers** (install-time work, packaging,
+   cross-compile setup, test registration): a new topical file in UpperCamel (`Install.cmake`, `Packaging.cmake`).
+   Start it with the one helper that triggered it, plus any that obviously belong beside it.
+5. **No file fits and it is a single small helper**: put it in `Functions.cmake` if it works on CMake values, else in
+   the nearest file by scope, and record the choice in `ChangeLog`. Do not create a file for one helper.
+6. `Find<Name>.cmake` modules (a package finder) are their own files by CMake convention and are not a topical file.
+
+When two files fit, take the narrower one. When the choice is still unclear, take the topical file and note in the
+ChangeLog entry why, so the next run can move it.
 
 ## The files
 
@@ -47,6 +101,7 @@ Whenever work under this skill teaches something it does not already say, edit t
 | `Checks.cmake` | feature and platform checks that define `HAVE_*`-style macros: `check_cflag`, `check_ldflag`, `check_include_def`, `check_function_def`, `check_functions_def`, `check_type_exists_def`, `check_posix_types`, `check_windows_native`, `check_winsock2`, `check_socket_library`, `check_crosscompiling`, `check_pointer_size`, `check_alloca`, `check_memory_mapping`, `check_emscripten`, `check_libmath`, `check_fork_function`, `check_termios_winsize`, the `check_*_flags` groups for size, alignment, warnings and debug symbols | shish |
 | `Options.cmake` | option macros: `option_link_static`, `option_link_time_optimization`, `option_debug_mode` | qjs-modules |
 | `CCache.cmake` | `use_ccache`, `target_enable_ccache`, an `ENABLE_CCACHE` option when ccache exists; keeps the program lookup out of the cross-compile root path | qjs-opencv |
+| `Install.cmake` | `install_script_rewrite(SCRIPT DESTINATION [RENAME n] [PERMISSIONS ...] REPLACE FROM TO ...)`: installs a script with plain-text replacements applied at install time (honours `--prefix` and `DESTDIR`, keeps the replacement ASCII and free of `;`, fails when a FROM is not in the script); first user: qjs-ort `tools/dump-nnw.js` into `bin/` with `'../nn/` becoming `'../share/qjs-ort/nn/` | qjs-ort |
 | `ApplyPatches.cmake` | a `-P` script for `PATCH_COMMAND` of `ExternalProject_Add`: applies patches in place and skips a patch whose reverse applies (already in the tree); patches arrive `|` separated | qjs-sound |
 
 ## Rules and facts
@@ -69,12 +124,14 @@ Whenever work under this skill teaches something it does not already say, edit t
 
 ## Adding a pattern
 
-1. Put the helper in the file it fits, or a new `cmake/<Name>.cmake` with a header comment saying what it is for and
-   how it is called (`# name <ARGS>` above each function, as the files do).
-2. Add the file to `cmake/MANIFEST` (file, origin, date) and a row to the table above.
+1. Put the helper where "Where a new helper goes" says. A header comment above each function says what it is for
+   and how it is called (`# name <ARGS>`, then a sentence on what it stores or does), as the files do.
+2. A new file goes into `cmake/MANIFEST` (file, origin project, date) and gets a row in the table above and in the
+   scope table; a helper in an existing file changes nothing in either.
 3. Run `scripts/cmake-index dups`: a new name that collides with an existing one is renamed or the two merged.
-4. Test it in a scratch project (`cmake -S . -B build`, `cmake -P`) before recording it as a pattern.
-5. Log it in `ChangeLog`.
+4. Test it in a scratch project (`cmake -S . -B build`, `cmake -P`) before recording it.
+5. Log it in `ChangeLog`: file, helper, the project that needed it.
+6. Tell the user in the reply: the helper, the file, and that the skill directory has uncommitted changes.
 
 ## Tools
 

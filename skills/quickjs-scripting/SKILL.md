@@ -103,6 +103,13 @@ quickjs-only.
 - **Text vs bytes**: always pass an encoding for text (`readFileSync(p, 'utf8')`);
   for binary wrap the result: `new Uint8Array(result)`. qjsm returns an
   ArrayBuffer where node returns a Buffer.
+- **A node `Buffer` is a `Uint8Array` that shares memory**: `buf.slice()` returns a view, and
+  `fs.readFileSync` may hand out a pooled `Buffer`, so a library that stores `input.slice(...)` of its
+  argument aliases unrelated memory and `deepStrictEqual` rejects `Buffer` against `Uint8Array`. Normalise
+  input first: `new Uint8Array(b.buffer, b.byteOffset, b.byteLength)` (a plain view; its `slice` copies), and
+  test with `Buffer.from(...)` on node, since `new Uint8Array(fs.readFileSync(f))` copies and hides it
+  (checked 2026-12-05, node 23). `new TextDecoder('utf-8', { fatal: true })` throws `TypeError` on invalid
+  bytes on qjsm and node alike, so UTF-8-then-Latin-1 decoding is portable.
 - **Booleans**: coerce results that are compared or printed (`!!fs.existsSync(p)`).
 - **Exit** with `process.exit(n)`, not `std.exit`.
 - **A local declaration never shares a name with an import**: qjsm accepts `import { writev } from 'misc'` next to
@@ -154,6 +161,46 @@ quickjs-only.
   script is already async, and then via the one swapped `fsp` import file.
 - Browser: none of the five indexed modules exist there. A browser-portable
   script confines itself to web APIs (`fetch`, `URL`, `performance`, streams).
+
+## Web servers
+
+Two routes, pick by whether the script must be portable:
+
+| Route | Use when | Portable |
+|---|---|---|
+| `Bun.serve({ port, fetch, routes, websocket })` | HTTP/WS server that should also run on bun | qjsm and bun (node, deno: no `Bun`) |
+| `createServer({ port, vhostName, mounts, protocols })` from `lws` | raw lws callbacks, mounts, TLS, raw TCP | qjsm only |
+
+Both need qjs-lws in the module path (see "Network globals"). Docs: qjs-lws `doc/js/bun.md`
+(Bun shim, with its documented gaps), `doc/js/middleware.md` (express-style `App`), `doc/native/http-server.md`,
+`ws-server.md`, `protocols.md`, `callbacks.md` (the C-native lws API).
+
+```js
+// Bun-compatible; the same file ran unchanged on qjsm and bun (checked 2026-12-08)
+const s = Bun.serve({
+  port: 8080,
+  websocket: { open(ws) { ws.subscribe('r'); }, message(ws, d) { ws.send('echo ' + d); } },
+  fetch(req, server) {
+    if(server.upgrade(req, { data: {} })) return;   // must be called synchronously
+    return new Response('hi ' + new URL(req.url).pathname);
+  },
+});
+s.stop();
+```
+
+- `routes`, `server.publish`, `ws.subscribe/publish`, `server.timeout`, `maxRequestBodySize` exist; `serve()` with
+  no callback returns an async iterable (not Bun). `Response#status` is a number as in WHATWG; the chainable
+  `res.status(code)` belongs to `ServerResponse` (express-style `App` handlers), not `Response`.
+- `server.upgrade()` runs inside lws's confirm-upgrade callback: an `async fetch` or streamed body cannot reject
+  an upgrade (the connection is dropped), and the subprotocol is chosen from `Sec-WebSocket-Protocol`, not the URL.
+  Check `BUGS` in qjs-lws before serving several upgrade endpoints from one server.
+- Native route: a `mounts` entry with `originProtocol: LWSMPRO_CALLBACK` routes a path to the protocol; reply with
+  `wsi.respond(status, headers)` then `wsi.write(data, LWS_WRITE_HTTP_FINAL)`. In `onHttp(wsi, uri)` the `uri`
+  argument arrived as an `ArrayBuffer` (the doc says string; checked 2026-12-08): read `wsi.uri` instead.
+  `this` in a callback is per-connection state. WebSocket: a mount with `originProtocol: LWSMPRO_NO_MOUNT` plus
+  `onEstablished/onReceive/onClosed`; write big data only from `onServerWriteable` after `wsi.wantWrite()`.
+- Test a server from the same script with `fetch`/`WebSocket` and end with `process.exit(0)`: the lws context
+  keeps qjsm alive. Use a high port and call `s.stop()` first.
 
 ## 3. Running
 

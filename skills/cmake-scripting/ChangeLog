@@ -1,2 +1,6 @@
 - 2026-12-04
   new skill: adopted ApplyPatches, CCache, CheckFlags, Checks, Compat, Functions, MoreFunctions and Options from the newest copies in ~/Sources/*/cmake/; scripts/cmake-index (list, dups, where, drift)
+- 2026-12-04
+  work loop (look, use, write, review for reuse), the generic-enough test and the placement rules: which file a new helper goes to, when a new file is created, MoreFunctions and Compat closed to new helpers
+- 2026-12-04
+  Install.cmake: install_script_rewrite() for a script whose relative imports must change when it is installed (first user qjs-ort dump-nnw.js); tested in a scratch project with DESTDIR and --prefix, and for a FROM that is not found

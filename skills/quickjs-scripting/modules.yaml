@@ -34,7 +34,7 @@ projects:
   qjs-lws:
     path: ~/Projects/plot-cv/quickjs/qjs-lws
     doc: [doc/js, doc/native]
-    about: "libwebsockets: HTTP/WebSocket client and server, TLS, timers"
+    about: "libwebsockets: HTTP/WebSocket client and server, TLS, timers; Bun.serve-shaped serve() (doc/js/bun.md), express-style App (doc/js/middleware.md); see SKILL.md \"Web servers\""
   qjs-ffi:
     path: ~/Projects/plot-cv/quickjs/qjs-ffi
     doc: [doc]

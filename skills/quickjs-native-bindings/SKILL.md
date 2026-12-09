@@ -296,6 +296,12 @@ made it hard to trace back. The fix is mechanical: guard each read with
 `try { } catch(const cv::Exception&)` does not help. Test the bad-input case too: it shows up as a silent test-run
 exit 139, not a failure line.
 
+**A wrapped C++ library's own precondition aborts the whole process.** This toolchain builds with libstdc++
+assertions on: `smf::MidiFile::write()` on a track without events calls `back()` on an empty `std::vector`,
+and `qjsm` dies with `Assertion '!this->empty()' failed` instead of throwing. Where the library's source shows
+such a precondition (a `back()`, `front()`, `[i]` on a list that can be empty), establish it in the binding
+(add the missing end-of-track event, or throw a `RangeError`) before the call.
+
 ## 3. A native class: constructor, finalizer, opaque data
 
 This is the canonical minimal class, from `quickjs/examples/point.c`
@@ -2293,6 +2299,12 @@ Reference implementation: `qjs-lws/cmake/BuildLibwebsockets.cmake`
 `TARGET_LINK` macro applies section 21's `quickjs-<name>.a`/`.cmake`
 naming and `QUICKJS_<UNAME>_LIBRARIES`/`_LINK_FLAGS` sidecar convention
 on top of whichever vendored-dependency variant it's linking against).
+
+**A vendored CMake project's "library only" option may still build tools and install into your prefix.**
+midifile's `BUILD_MIDILIBRARY_ONLY=ON` still built `midi2beep` and added `install(TARGETS ...)` rules that
+would land in this project's install tree; `add_subdirectory()` of such a project is wrong. Compile the
+library sources in a `Build<Lib>.cmake` of your own (`add_library` of the listed `src/*.cpp`, PIC, `-w`,
+include dir PUBLIC), the way `cmake/deps/BuildMidifile.cmake` in qjs-sound does (checked 2026-12-05).
 
 ## 23. Every class needs a `Symbol.toStringTag`
 

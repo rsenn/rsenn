@@ -14,3 +14,4 @@ Compat.cmake         ~/Sources/qjs-ort/cmake/Compat.cmake            2026-12-04
 Functions.cmake      ~/Sources/qjs-lws/cmake/Functions.cmake         2026-12-04
 MoreFunctions.cmake  ~/Sources/qjs-opencv/cmake/MoreFunctions.cmake  2026-12-04
 Options.cmake        ~/Sources/qjs-modules/cmake/Options.cmake       2026-12-04
+Install.cmake        ~/Sources/qjs-ort/cmake/Install.cmake           2026-12-04

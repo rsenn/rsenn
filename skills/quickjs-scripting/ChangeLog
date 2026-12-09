@@ -71,3 +71,7 @@
   fetch global needs /usr/local/lib/quickjs on QUICKJS_MODULE_PATH, and a script must process.exit after fetch
 - 2026-11-29
   added: timers fire at the qjsm -i prompt
+- 2026-12-05
+  added: a node Buffer shares memory and is not a plain Uint8Array, normalise input to a plain view; TextDecoder fatal is portable
+- 2026-12-08
+  added a Web servers section: Bun.serve shim vs native lws createServer, upgrade constraints, test pattern

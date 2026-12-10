@@ -47,21 +47,21 @@
 - 2026-10-30
   extract-c: -J/--join-lib and -M/--amalgamate (reverse of -S), tools.yaml modes
 - 2026-10-30
-  registered ollama-repl (qjs-lws): piped delegation modes, session files land in the cwd, --yes caveat; status partial
+  registered phalanx (qjs-lws): piped delegation modes, session files land in the cwd, --yes caveat; status partial
 - 2026-10-30
-  ollama-repl: --listen control socket and ollama-repl-ctl (shared_session mode, exit codes, approvals stay on the terminal)
+  phalanx: --listen control socket and phalanx-ctl (shared_session mode, exit codes, approvals stay on the terminal)
 - 2026-10-30
-  ollama-repl: --no-system; SKILL.md section on delegating to local models, DELEGATION.md (learned results), delegate-system.md
+  phalanx: --no-system; SKILL.md section on delegating to local models, DELEGATION.md (learned results), delegate-system.md
 - 2026-10-30
   description and index row mention delegating to local models
 - 2026-10-30
-  DELEGATION.md: terminal mirrors remote session, read-only nudge bug fixed in ollama-repl
+  DELEGATION.md: terminal mirrors remote session, read-only nudge bug fixed in phalanx
 - 2026-10-30
-  delegation rules: never start ollama-repl (ctl waits, user starts it), pick sessions by --name, suggest harness improvements to the user
+  delegation rules: never start phalanx (ctl waits, user starts it), pick sessions by --name, suggest harness improvements to the user
 - 2026-10-30
-  ollama-repl /model NAME: Claude may switch models over the socket
+  phalanx /model NAME: Claude may switch models over the socket
 - 2026-10-31
-  MODELS.md: global per-model harness notes (system prompts, failure modes), linked from SKILL.md; ollama-repl proposals in PROPOSALS.md
+  MODELS.md: global per-model harness notes (system prompts, failure modes), linked from SKILL.md; phalanx proposals in PROPOSALS.md
 - 2026-10-31
   recorded the qwen3-coder:30b path.c deletion run in DELEGATION.md and MODELS.md
 - 2026-11-03
@@ -85,14 +85,14 @@
 - 2026-11-20
   qstack moved out to ~/Sources/js-engines (tools/kconfig, make menuconfig); entry and uses removed from here
 - 2026-11-20
-  added ollama-repl-ctl (monitor, steer, restart modes, exit codes, install gotcha) and chat-bridge entries to tools.yaml and ASSESSMENT.md, linked from the ollama-repl entry
+  added phalanx-ctl (monitor, steer, restart modes, exit codes, install gotcha) and chat-bridge entries to tools.yaml and ASSESSMENT.md, linked from the phalanx entry
 - 2026-11-21
-  PROPOSALS.md: ollama-repl failover (401 stops the harness), handed to the qjs-lws session
+  PROPOSALS.md: phalanx failover (401 stops the harness), handed to the qjs-lws session
 - 2026-11-21
-  PROPOSALS.md: ollama-repl failover findings from the first real job (stale 404 fatal, history lost on switch)
+  PROPOSALS.md: phalanx failover findings from the first real job (stale 404 fatal, history lost on switch)
   DELEGATION.md row follows when a delegated job has a checked result
 - 2026-11-21
-  PROPOSALS.md: ollama-repl model-free commands must not queue behind a model request (user request)
+  PROPOSALS.md: phalanx model-free commands must not queue behind a model request (user request)
 - 2026-11-21
   DELEGATION.md: first delegated survey (glassloom) with failover findings and the verdict
 - 2026-11-21
@@ -123,13 +123,13 @@
   DELEGATION.md: row for the qjs-ort inputs/outputs job (crash, borrowed handle released)
 
 - 2026-11-25
-  PROPOSALS.md: terminal.js truncate/wrap speed (found through ollama-repl's full-screen list)
+  PROPOSALS.md: terminal.js truncate/wrap speed (found through phalanx's full-screen list)
 - 2026-11-26
-  resolve-imports: graph mode (per-file --list-imports loop) in tools.yaml, gotcha that it lists direct imports only, skill-uses entry for reorganising a lib/ with evidence from ollama-repl
+  resolve-imports: graph mode (per-file --list-imports loop) in tools.yaml, gotcha that it lists direct imports only, skill-uses entry for reorganising a lib/ with evidence from phalanx
 - 2026-11-26
-  move-modules: lib-regroup mode, gotchas (own imports and comments rewritten, depth-assuming cmake/glob text is not), dry-run evidence on ollama-repl
+  move-modules: lib-regroup mode, gotchas (own imports and comments rewritten, depth-assuming cmake/glob text is not), dry-run evidence on phalanx
 - 2026-11-26
-  move-modules: real run on ollama-repl (state tried), gotcha about untracked files and the half-applied refusal
+  move-modules: real run on phalanx (state tried), gotcha about untracked files and the half-applied refusal
 - 2026-12-04
   registered the scummvm-tools binaries (group scummvm, status unverified) and the patched descumm in tools.yaml, section in ASSESSMENT.md
 - 2026-12-09

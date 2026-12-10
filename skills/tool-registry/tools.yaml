@@ -303,8 +303,8 @@ tools:
     gotchas:
       - "qjsm only (module-lexer). Not installed until the next cmake install of qjs-modules; run utilities/move-modules.js from the source tree."
       - "Default excludes include lib: pass -X if importers live there."
-      - "A moved file's own imports that leave the moved set are rewritten too (a file moving one level down gets ../../../lib/x.js -> ../../../../lib/x.js); comments and docs that name the old path are rewritten (-R turns that off); directory/glob mentions (lib/*.js, lib/) are only listed. Text that assumes a directory depth is not seen: cmake string(REPLACE \"../../../lib/\" ...) rules and shell globs break silently after a regroup (qjs-lws installs ollama-repl's lib/ that way)."
-      - "Real run (-g) 2026-11-26 on examples/ollama-repl: 67 moves, 105 files, 19 s; the import graph (resolve-imports per file, mapped through the map) was identical before and after. It rewrites every specifier first, then moves; git mv fails on an untracked file (status 128) and stops half way, after which a re-run refuses ('half-applied map'): move the rest with a loop of git mv over the map (imports are already done) and the untracked file with plain mv."
+      - "A moved file's own imports that leave the moved set are rewritten too (a file moving one level down gets ../../../lib/x.js -> ../../../../lib/x.js); comments and docs that name the old path are rewritten (-R turns that off); directory/glob mentions (lib/*.js, lib/) are only listed. Text that assumes a directory depth is not seen: cmake string(REPLACE \"../../../lib/\" ...) rules and shell globs break silently after a regroup (qjs-lws installs phalanx's lib/ that way)."
+      - "Real run (-g) 2026-11-26 on examples/phalanx: 67 moves, 105 files, 19 s; the import graph (resolve-imports per file, mapped through the map) was identical before and after. It rewrites every specifier first, then moves; git mv fails on an untracked file (status 128) and stops half way, after which a re-run refuses ('half-applied map'): move the rest with a loop of git mv over the map (imports are already done) and the untracked file with plain mv."
       - "Commit or at least know your untracked files first: add them (git add -N) before a -g run."
   jsonpp:
     path: /usr/local/bin/jsonpp.js
@@ -474,8 +474,8 @@ tools:
       - "A fur or hair edge keeps some background colour on thin strands (guided or matting alike); a tap-based segment gives a cleaner mask than u2netp on fur."
     verified: "2026-10-28 duck, flower 12 MP, grey long-hair cat, two cats; tests/unittests/test_opencv_imgproc_tool.js 13/13"
 
-  ollama-repl:
-    path: /usr/local/bin/ollama-repl
+  phalanx:
+    path: /usr/local/bin/phalanx
     project: qjs-lws
     group: delegate
     rating: 3
@@ -488,43 +488,43 @@ tools:
       stdin or stdout is a pipe: one prompt or /command per line in, `<model>> ` printed once each
       time it is ready for the next line, no escape sequences.
     modes:
-      models: ollama-repl --provider ollama --model list         # = `ollama list`
-      one_job: printf '%s\n/exit\n' "$PROMPT" | ollama-repl --model M --root DIR   # run_command asks y/N on the next line
-      batch: "printf '/each <cmd printing one item per line> :: <task, {} = item>\n/exit\n' | ollama-repl --model M --root DIR"
-      free_web_models: "chat-bridge serve gives ollama-repl a model per chat site (--provider openai, OPENAI_API_URL=http://127.0.0.1:8089/v1); see the chat-bridge entry"
+      models: phalanx --provider ollama --model list         # = `ollama list`
+      one_job: printf '%s\n/exit\n' "$PROMPT" | phalanx --model M --root DIR   # run_command asks y/N on the next line
+      batch: "printf '/each <cmd printing one item per line> :: <task, {} = item>\n/exit\n' | phalanx --model M --root DIR"
+      free_web_models: "chat-bridge serve gives phalanx a model per chat site (--provider openai, OPENAI_API_URL=http://127.0.0.1:8089/v1); see the chat-bridge entry"
       inspect: "/diff and /undo (restore what the last prompt changed) as lines of the same pipe"
-      shared_session: "user runs `ollama-repl --listen [--no-system] [--name NAME]` in a terminal (Claude never starts it; ollama-repl-ctl waits for one and says so on stderr) in a terminal; Claude Code runs `ollama-repl-ctl list` | `ollama-repl-ctl [-s NAME|PID|MODEL] send LINE` (prints the reply, exit 0 when idle, 3 = session waits for the user's y/N or ask_user answer, 124 timeout) | `ollama-repl-ctl watch` | `monitor` (live reasoning/answer/tool calls) | `steer LINE` (inject like Ctrl-X Ctrl-S, cancels the running request) | `restart`; details under ollama-repl-ctl. Same conversation as on the terminal; lines show there as `[remote]> ...`."
+      shared_session: "user runs `phalanx --listen [--no-system] [--name NAME]` in a terminal (Claude never starts it; phalanx-ctl waits for one and says so on stderr) in a terminal; Claude Code runs `phalanx-ctl list` | `phalanx-ctl [-s NAME|PID|MODEL] send LINE` (prints the reply, exit 0 when idle, 3 = session waits for the user's y/N or ask_user answer, 124 timeout) | `phalanx-ctl watch` | `monitor` (live reasoning/answer/tool calls) | `steer LINE` (inject like Ctrl-X Ctrl-S, cancels the running request) | `restart`; details under phalanx-ctl. Same conversation as on the terminal; lines show there as `[remote]> ...`."
     gotchas:
       - "Session state is written to the CURRENT directory, not --root: <model>.json (resumed next run! use /clear first, or run from a scratch cwd) and <model>-<tag>.log. Run it from a scratch directory."
       - "A small model (4B) is only reliable per item: use /each (fresh conversation per item), never 'do all 25' in one prompt. Default num_ctx 16384 (--num-ctx)."
       - "--yes lets the model's run_command execute without approval: an unattended agent. Only on a throwaway copy of the project (git worktree / cp -r); the auto-mode classifier refuses it otherwise, and without --yes a piped run answers the y/N prompt from the NEXT input line."
-      - "Review the result with /diff before keeping it; the model has deleted neighbouring declarations when editing (see qjs-lws examples/ollama-repl/TODO.md)."
+      - "Review the result with /diff before keeping it; the model has deleted neighbouring declarations when editing (see qjs-lws examples/phalanx/TODO.md)."
       - "/model NAME switches model in the running session and keeps the context: /clear after it when the old conversation should not influence the new model. Only installed models; the session file/log keep the starting model's name."
       - "/each is edit-oriented: a read-only item gets 'no change made - retrying once' and a non-answer. Use a plain send for questions. /clear drops the system prompt too; re-send it."
-      - "Control socket (--listen): only the terminal user can answer run_command approvals / ask_user; `send` exits 3 and tells so, do not retry it. A remote line discards what the user has half-typed. Sessions live in $XDG_RUNTIME_DIR/ollama-repl/ (<pid>.sock/.json); `list` drops stale ones."
+      - "Control socket (--listen): only the terminal user can answer run_command approvals / ask_user; `send` exits 3 and tells so, do not retry it. A remote line discards what the user has half-typed. Sessions live in $XDG_RUNTIME_DIR/phalanx/ (<pid>.sock/.json); `list` drops stale ones."
       - "Output order in pipe mode: the reply streams to stdout between two prompts; with --stream tokens arrive as they are produced."
-    verified: "2026-10-30 --no-system + delegate flow (/system file, edit job, /clear) with qwen2.5-coder; three named sessions at once (-s NAME, ambiguity error), ctl waiting for a session that starts 3 s later; pipe mode, prompt, /model /tools /system /clear /exit, --model list; --listen + ollama-repl-ctl list/send (/model, /tools, a qwen2.5-coder read_file round trip, exit 0); NOT run: --yes jobs (denied by the permission classifier), the exit-3 path"
+    verified: "2026-10-30 --no-system + delegate flow (/system file, edit job, /clear) with qwen2.5-coder; three named sessions at once (-s NAME, ambiguity error), ctl waiting for a session that starts 3 s later; pipe mode, prompt, /model /tools /system /clear /exit, --model list; --listen + phalanx-ctl list/send (/model, /tools, a qwen2.5-coder read_file round trip, exit 0); NOT run: --yes jobs (denied by the permission classifier), the exit-3 path"
 
-  ollama-repl-ctl:
-    path: /usr/local/bin/ollama-repl-ctl
+  phalanx-ctl:
+    path: /usr/local/bin/phalanx-ctl
     project: qjs-lws
     group: delegate
     rating: 4
     status: partial
     what: >-
-      Client of a running `ollama-repl --listen` session (control socket in $XDG_RUNTIME_DIR/ollama-repl/).
+      Client of a running `phalanx --listen` session (control socket in $XDG_RUNTIME_DIR/phalanx/).
       Lets Claude Code type into the user's session, watch what the model reasons, answers and
       calls, steer it mid-request and restart it. Same conversation the user sees on the terminal.
     modes:
-      list: ollama-repl-ctl list                                  # name, pid, provider/model, root, socket
-      send: ollama-repl-ctl [-s NAME|PID|MODEL] [-t SECS] send LINE   # queued like typed text; prints output until idle
-      monitor: ollama-repl-ctl [-s NAME] [-t SECS] monitor        # structured live view: -- reasoning / -- answer / -- tool call ARGS / -- tool result / -- idle, streamed as it happens; -t ends it with exit 0, --json prints the raw 'activity' events
-      steer: ollama-repl-ctl [-s NAME] steer LINE                 # = Ctrl-X Ctrl-S on the terminal: LINE goes ahead of the queue and cancels the running request, then waits like send
-      restart: ollama-repl-ctl [-s NAME] -t 120 restart           # /restart: smoke test, new process, same conversation; waits for the session to come back (exit 1 when refused)
-      parallel_watch: "(ollama-repl-ctl -s NAME -t 60 monitor > mon.txt &); ollama-repl-ctl -s NAME send '...'   # monitor from one process while another sends or steers"
+      list: phalanx-ctl list                                  # name, pid, provider/model, root, socket
+      send: phalanx-ctl [-s NAME|PID|MODEL] [-t SECS] send LINE   # queued like typed text; prints output until idle
+      monitor: phalanx-ctl [-s NAME] [-t SECS] monitor        # structured live view: -- reasoning / -- answer / -- tool call ARGS / -- tool result / -- idle, streamed as it happens; -t ends it with exit 0, --json prints the raw 'activity' events
+      steer: phalanx-ctl [-s NAME] steer LINE                 # = Ctrl-X Ctrl-S on the terminal: LINE goes ahead of the queue and cancels the running request, then waits like send
+      restart: phalanx-ctl [-s NAME] -t 120 restart           # /restart: smoke test, new process, same conversation; waits for the session to come back (exit 1 when refused)
+      parallel_watch: "(phalanx-ctl -s NAME -t 60 monitor > mon.txt &); phalanx-ctl -s NAME send '...'   # monitor from one process while another sends or steers"
     gotchas:
       - "Exit codes: 0 idle again, 3 the session waits for the user at the terminal (y/N or ask_user), 124 timeout (the session keeps working), 1 error."
-      - "monitor and steer need an ollama-repl that has the 'activity' events (2026-11-20 on); an older installed copy streams nothing to monitor. After editing examples/ollama-repl, reinstall AND restart the session, restart reuses the installed copy."
+      - "monitor and steer need an phalanx that has the 'activity' events (2026-11-20 on); an older installed copy streams nothing to monitor. After editing examples/phalanx, reinstall AND restart the session, restart reuses the installed copy."
       - "steer cancels the running request: the model's partial answer is lost and the steering line becomes the next prompt. Use send to queue politely, steer to correct a model that is going the wrong way."
       - "The wire format of steer is a line starting with \\x18\\x13 (Ctrl-X Ctrl-S); a plain client can speak it over the socket. Events are one JSON object per line (see lib/control-socket.js header)."
       - "After a steer, the cancelled request prints `error: interrupted` in the session output; the `send` that was running exits 124 (its -t) rather than 0, as the session stays busy with the steering line."
@@ -541,14 +541,14 @@ tools:
     what: >-
       Drives a chatbot web page (DeepSeek, Qwen, Gemini, Kimi, ChatGPT, Duck.ai, DeepAI, OpenRouter,
       Mistral) in a real, logged-in browser over CDP and exposes it as `send "prompt"` or as an
-      OpenAI-compatible HTTP endpoint (`serve`, default port 8089). Together with ollama-repl it makes
+      OpenAI-compatible HTTP endpoint (`serve`, default port 8089). Together with phalanx it makes
       the free web tiers usable as a model: the model name selects the site. The user has to start the
       browser (dedicated profile, --remote-debugging-port=9222, logged in once); Claude never does.
     modes:
       serve: qjsm chat-bridge.js [--listen 8089] [--max 3] serve        # OpenAI-style server, one chat tab per conversation
       send: qjsm chat-bridge.js --site deepseek send "prompt"            # type, submit, print the reply
       list: qjsm chat-bridge.js list                                     # open page tabs
-      with_ollama_repl: "OPENAI_API_URL=http://127.0.0.1:8089/v1 OPENAI_API_KEY=x ollama-repl --provider openai --model deepseek --listen --name NAME   # then drive it with ollama-repl-ctl as for any other model"
+      with_ollama_repl: "OPENAI_API_URL=http://127.0.0.1:8089/v1 OPENAI_API_KEY=x phalanx --provider openai --model deepseek --listen --name NAME   # then drive it with phalanx-ctl as for any other model"
     gotchas:
       - "Source and docs: qjs-lws examples/chat-bridge/ (README.md, PROVIDERS.md per-site quirks and billing, TODO.md). Read PROVIDERS.md before choosing a site."
       - "--allow-paid is needed for pay-as-you-go sites (openrouter); refused by default. Never pass it without the user's say."

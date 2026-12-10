@@ -1,11 +1,11 @@
 # Models: how to harness each one
 
-One entry per model, whatever provider or tool drives it (ollama-repl, gemini, openai-compatible,
+One entry per model, whatever provider or tool drives it (phalanx, gemini, openai-compatible,
 Claude subagents). What a model is *for*, which system prompt helped or hurt, how it fails, how long
 a job takes. Job-by-job outcomes stay in [`DELEGATION.md`](DELEGATION.md); this file holds the
 conclusions per model. Facts only after a real run, dated; *unverified* marks anything copied from a
-model page or a blog. The ollama-repl harness keeps its own test notes in
-`~/Sources/quickjs/qjs-lws/examples/ollama-repl/MODELS.md`.
+model page or a blog. The phalanx harness keeps its own test notes in
+`~/Sources/quickjs/qjs-lws/examples/phalanx/MODELS.md`.
 
 Machine: i7-6700 (4C/8T, AVX2, DDR4), 32 GB RAM, no swap, RTX 2070 Super 8 GB. Weights up to about
 6 GB plus a 16k context fit in VRAM; beyond that layers go to RAM (MoE with few active parameters
@@ -14,7 +14,7 @@ stays usable, dense does not).
 ## System prompt files
 
 Kept next to this file in `prompts/` when one proved itself; name them `<model>-<variant>.md`.
-Load with `ollama-repl-ctl send '/system file <absolute path>'` (`~` is not expanded).
+Load with `phalanx-ctl send '/system file <absolute path>'` (`~` is not expanded).
 Compare variants on the same small job, `git checkout` the files between runs (`/undo` did not
 restore them on 2026-10-31).
 

@@ -198,7 +198,7 @@ sites:
       tools: "gdb 16.3, gdbserver, lldb 21.1.8, strace, ltrace, rsync, python3, node, wasmtime, cmake, ninja, git"
       env: "LD_PRELOAD=libtermux-exec.so (required to exec anything); see knowledge/targets/termux.md#debug"
       mozilla: "VERIFIED 2026-11-20: SpiderMonkey ESR 153 built natively here with js-engines build-spidermonkey.sh (Termux mode, real NDK r29 sysroot in build/fake-ndk), 22 min at JOBS=4; objdir ~/Sources/js-engines/build/spidermonkey-esr153-obj (dist/bin/js 274 MB, libjs_static.a 485 MB); ~2.5 GB RAM free while building, 14 GB disk free before; ~/fake-ndk and ~/tmp/sm-* are scratch from the investigation"
-      cross: "VERIFIED 2026-11-20: NDK r27c (/mnt/data/opt/android-ndk-r27c) + the local sysroot copy via cfg-termux; cross-built binaries ran on the phone. Native SpiderMonkey build on the phone: configure stops at the NDK check (js-engines TODO.md); ~/fake-ndk and ~/.cargo/bin (rustup 1.29.3 with no toolchain, cbindgen 0.29.4) were left there by an ollama-repl run."
+      cross: "VERIFIED 2026-11-20: NDK r27c (/mnt/data/opt/android-ndk-r27c) + the local sysroot copy via cfg-termux; cross-built binaries ran on the phone. Native SpiderMonkey build on the phone: configure stops at the NDK check (js-engines TODO.md); ~/fake-ndk and ~/.cargo/bin (rustup 1.29.3 with no toolchain, cbindgen 0.29.4) were left there by an phalanx run."
     notes:
       - "list project dirs: (cd ~/mnt/termux/home/; set -- */.git; echo \"${@%/*}\")"
       - "real gcc may be available from extra Termux repositories (not yet tried)"

@@ -96,3 +96,9 @@
   added: a wrapped C++ library's own precondition (back() on an empty vector) aborts qjsm under libstdc++ assertions, guard it in the binding; a vendored project's library-only option may still build tools and install, compile its sources in a Build<Lib>.cmake
 - 2026-12-10
   section 16: leak check without a dump (N vs 40000 under /usr/bin/time, N through the environment), a Set into an array consumes the value also on failure; section 25: strict equality has a different name on ng and no compat shim
+- 2026-12-10
+  BuildQuickJS.cmake: remove the nested quickjs CMakeCache.txt before a reconfigure, a stale MODULE_MODULES=OFF kept QJS_MODULES_DIR empty
+- 2026-12-10
+  BuildQuickJS.cmake: nested quickjs gets -DMODULE_<X>=OFF for every known qjs-* project (no sibling glob), and DEPS_MISSING=DISABLE by default
+- 2026-12-10
+  rule: nesting of quickjs and qjs-* projects is one level deep, never two (cmake.md BUILD_QUICKJS, SKILL.md section 24)

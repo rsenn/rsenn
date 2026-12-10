@@ -2353,6 +2353,8 @@ variants from section 6, not just opaque-pointer classes.
 > **Shared cmake layer** (FindQuickJS, BuildQuickJS/`-DBUILD_QUICKJS`, QuickJSModule, qjsm.cmake):
 > canonical files in `cmake/`, reference in [`cmake.md`](cmake.md), drift tool
 > `scripts/cmake-sync.sh status`. Read it before editing any of those files in any qjs-* project.
+> **Rule: quickjs + qjs-* nesting is 1 level deep, never 2.** A quickjs built by `BUILD_QUICKJS`
+> inside a qjs-* project builds no qjs-* project (`-DMODULE_<X>=OFF` for all of them).
 
 Every `qjs-*` project (`qjs-modules`, `qjs-glfw`, `qjs-imgui`, `qjs-lws`,
 `qjs-net`, `qjs-ffi`, `qjs-nanovg`, `qjs-sound`, `qjs-rgfw`, `qjs-debugger`,

@@ -121,6 +121,13 @@ ChangeLog entry why, so the next run can move it.
   `install(SCRIPT ...)`, never in a build step: the prefix is only known at install time (`--prefix`, `DESTDIR`).
   Use `$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}` for where a file is written and `${CMAKE_INSTALL_PREFIX}` alone for the
   path stored inside it. Escape `$` in an `install(CODE "...")` string.
+- **A nested build of another project is one level deep, never two.** When a project configures a dependency as its
+  own separate build (quickjs by a qjs-* project, `execute_process`/`ExternalProject`), that nested build must not in
+  turn add or build the sibling projects that include it, neither the parent itself nor others: switch them all off
+  with explicit `-D<OPTION>=OFF` (a fixed list, not a glob over directories), else the nested build loops back into
+  the parent or drags in the optional dependencies and cross-run host tools of projects nobody asked for. A shared
+  helper directory the nested build needs is resolved separately from the option that builds it. Details for the
+  qjs-* projects: `quickjs-native-bindings/cmake.md`, section BUILD_QUICKJS.
 
 ## Adding a pattern
 

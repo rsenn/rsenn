@@ -59,8 +59,16 @@ fallback) into `third_party/quickjs` if `third_party/` exists, else `<build>/qui
 `qjs-modules` submodule is fetched (quickjs includes its cmake files). Build happens at configure
 time in `<build>/quickjs-build` (qjsc/qjs are needed while configuring); reconfigured only when
 the stamp hash changes; logs `quickjs-configure.log`, `quickjs-build.log`. Installed with the
-project (`BUILD_QUICKJS_INSTALL`). Every sibling `qjs-*` is passed `-DMODULE_<X>=OFF` so quickjs
-does not build the projects that are building it.
+project (`BUILD_QUICKJS_INSTALL`). The nested configure gets `-DMODULE_<X>=OFF` for every known
+qjs-* project (a fixed list in `quickjs_configure_args()`, no sibling glob, quickjs has no in-tree
+siblings any more) and `DEPS_MISSING=DISABLE`.
+
+**Nesting is exactly one level, never two.** qjs-<x> -> quickjs is the only allowed nesting: the
+quickjs that a qjs-* project configures never add_subdirectory()s any qjs-* project, neither the
+one building it nor another one (qjs-modules included; quickjs only resolves its cmake helpers
+through `QJS_MODULES_DIR`, which it does also when `MODULE_MODULES=OFF`). Otherwise the nested
+build loops back into the project, or pulls in the optional dependencies and cross-run host tools
+of projects nobody asked for. A new qjs-* project is added to that list.
 
 **No double build.** Variables are plain, so `add_subdirectory()` children inherit
 `QUICKJS_BUILD_ROOT` and `find_quickjs()` builds nothing (also if `TARGET quickjs` exists).

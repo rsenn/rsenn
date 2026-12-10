@@ -7,6 +7,8 @@ Systems software developer and embedded hardware engineer specializing in low-le
 ### Featured Projects
 
 *   **[shish](https://rsenn.github.io/shish/)** — A minimalist POSIX-ish shell in C (~139 KB) built against `libowfat` without standard `stdio`. Designed for resource-constrained containers, AI agent harnesses, and WebAssembly (`.wasm`) environments with fork-less execution and built-in core utilities.
+*   **[phalanx](https://github.com/rsenn/phalanx/)** — Terminal harness for local and gateway LLMs on QuickJS (qjsm).
+*   **[js-engines](https://github.com/rsenn/js-engines/)** — Running native modules written against the QuickJS C API on other JavaScript engines.
 *   **[qjs-lws](https://rsenn.github.io/qjs-lws/)** — Native C bindings and server architecture bridging the QuickJS engine with `libwebsockets` to provide high-performance, lightweight web server and networking interfaces.
 *   **[qjs-opencv](https://rsenn.github.io/qjs-opencv/)** — Computer vision bindings and super-resolution text processing pipelines for QuickJS powered by OpenCV ONNX models.
 *   **[qjs-modules](https://rsenn.github.io/qjs-modules/)** — Collection of native C extension modules and runtime integrations for QuickJS.
@@ -17,8 +19,6 @@ Systems software developer and embedded hardware engineer specializing in low-le
 *   **[qjs-sound](https://github.com/rsenn/qjs-sound/)** — Audio bindings for QuickJS built on PortAudio, LabSound and SoundTouch.
 *   **[qjs-ort](https://github.com/rsenn/qjs-ort/)** — ONNX Runtime for QuickJS: run `.onnx` models from JavaScript through the C API.
 *   **[qjs-debugger](https://github.com/rsenn/qjs-debugger/)** — A gdb-style source-level debugger for QuickJS, written in JavaScript, with a terminal REPL and a nanovg/glfw GUI frontend.
-*   **[js-engines](https://github.com/rsenn/js-engines/)** — Running native modules written against the QuickJS C API on other JavaScript engines.
-*   **[ollama-repl](https://github.com/rsenn/ollama-repl/)** — Terminal harness for local and gateway LLMs on QuickJS (qjsm).
 *   **[ipe32](https://github.com/rsenn/ipe32/)** — The ind00r poly engine: a 32-bit polymorphic code engine in x86 assembly, with NASM, TASM and YASM builds.
 
 The `qjs-*` projects are built against my **[QuickJS fork](https://github.com/rsenn/quickjs/)** (branch `main`): a CMake-ified `qjs` with a module search path and [Koushik Dutta](https://github.com/koush)'s [debugger implementation for QuickJS](https://github.com/koush/quickjs) (see also his [VS Code debug adapter](https://github.com/koush/vscode-quickjs-debug)). It is required to build them.

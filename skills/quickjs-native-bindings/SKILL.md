@@ -1419,7 +1419,14 @@ meaningfully more machinery.
   opaque struct, and read it with `JS_GetPropertyStr` + `JS_ToBool`, which does not throw on `undefined`.
 - **Leak check per operation without valgrind**: qjsm's at-exit pool is "possibly lost" noise even for
   `console.log(1)`. Run the same script twice with N and 25·N rounds under `qjsm -d` (dumps
-  `JS_ComputeMemoryUsage` at exit) and `diff` the dumps: equal counts mean nothing leaks per round.
+  `JS_ComputeMemoryUsage` at exit) and `diff` the dumps: equal counts mean nothing leaks per round. A script
+  run as `qjsm -d script.mjs` with the count passed on the command line did not run (the count was loaded as a
+  script, and without it qjsm sat in its REPL): pass N through the environment and check that a dump was
+  printed. Fallback that worked: `N=2000` vs `N=40000` under `/usr/bin/time -f %M`, flat max RSS (error paths
+  included) means no per-call leak.
+- **A native function that stores into a JS array or object with `JS_SetPropertyUint32/Str` has given the
+  reference away even when the call fails**: clear your pointer to it unconditionally after the call, and run
+  every Set of a group before testing the results (`bad |= ...`), or an early `||` exit leaks the later values.
 - **This QuickJS's `cutils.h` has no `dbuf_realloc`**: reserve with `dbuf_claim(&db, len)` before `dbuf_put`s.
 - **A pull/step machine that calls user JS (`toJSON`, replacers, getters) must never re-run a step.** The old
   "step again after the sink blocked, skipping what was delivered" design runs the JS twice. Write each step into
@@ -2454,6 +2461,9 @@ table) instead of `<quickjs.h>`; `QUICKJS_NG` is defined by it on ng. Call-site 
   `->ref_count` (qjs-sound labsound sweep) needs an `#ifdef QUICKJS_NG` fallback.
 - **A C++ file must not include ng's `cutils.h`** (invalid `void*` conversions): wrap `#include <cutils.h>` in
   `#ifndef QUICKJS_NG` (the compat header gives `BOOL`, `TRUE`, `FALSE`, `countof`).
+- **Strict equality**: `JS_StrictEq(ctx, a, b)` on vanilla, `JS_IsStrictEqual(ctx, a, b)` on ng, and the compat header has
+  no shim for it: a file that needs it carries its own `#ifdef QUICKJS_NG` macro (qjs-modules quickjs-textcode.c `cells_strict_eq`;
+  not compiled against ng yet).
 - Unchanged, no shim: `JS_TAG_*` (but not `JSRefCountHeader`, see above),
   `JS_NewCModule`, `JS_ToCStringLen2`, `JS_GetTypedArrayBuffer`, `JS_NewTypedArray`, `JS_Eval`, `JS_Call`,
   `JS_ReadObject`/`JS_WriteObject`, class and exotic structs, `JS_SetModuleLoaderFunc`, `JS_PROP_*_DEF`.

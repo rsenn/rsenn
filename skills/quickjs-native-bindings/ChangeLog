@@ -94,3 +94,5 @@
   section 16: a wrapped sub-object its C++ parent owns (unique_ptr with an owns-flag deleter, parent kept alive by a hidden property); section 19: check a bound DSP class against its textbook response, work library defects around in a subclass, run the test under valgrind
 - 2026-12-05
   added: a wrapped C++ library's own precondition (back() on an empty vector) aborts qjsm under libstdc++ assertions, guard it in the binding; a vendored project's library-only option may still build tools and install, compile its sources in a Build<Lib>.cmake
+- 2026-12-10
+  section 16: leak check without a dump (N vs 40000 under /usr/bin/time, N through the environment), a Set into an array consumes the value also on failure; section 25: strict equality has a different name on ng and no compat shim

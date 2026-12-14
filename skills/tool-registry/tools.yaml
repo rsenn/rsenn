@@ -29,6 +29,8 @@ env:
     qjs-ffi: ~/Sources/quickjs/qjs-ffi             # installs tools to /usr/local/share/qjs-ffi/tools/
     qjs-lws: ~/Sources/quickjs/qjs-lws
     qjs-sound: ~/Sources/quickjs/qjs-sound         # miditool (build target miditool, install: cp to /usr/local/bin)
+    qjs-ort: ~/Sources/qjs-ort                     # examples/coderank*.js, tools/extract-js.js (bun)
+    phalanx: ~/Sources/phalanx                     # tools/extract-js.js, tools/move-function.js
     scummvm-tools: ~/Sources/scummvm-tools        # make; install: copy binaries, skip descumm (patched one lives in descumm-patched)
     descumm-patched: ~/Sources/descumm-patched
   todo_file: "<project>/TODO.md"                   # where approved proposals go (the entry's project)
@@ -528,6 +530,7 @@ tools:
       - "steer cancels the running request: the model's partial answer is lost and the steering line becomes the next prompt. Use send to queue politely, steer to correct a model that is going the wrong way."
       - "The wire format of steer is a line starting with \\x18\\x13 (Ctrl-X Ctrl-S); a plain client can speak it over the socket. Events are one JSON object per line (see lib/control-socket.js header)."
       - "After a steer, the cancelled request prints `error: interrupted` in the session output; the `send` that was running exits 124 (its -t) rather than 0, as the session stays busy with the steering line."
+      - "A backgrounded `send` (… &) survives the parent call being killed and stays connected, its job queued in the session; when it looks dead, check `ps -ef | grep phalanx-ctl` and `monitor` before re-sending the same job - a duplicate send queues it twice (2026-12-13: two sends of the same job, one delivered the fix, both had to be pkilled)."
       - "Tool results of cached/declined repeat calls emit no 'toolresult' activity event."
       - "Installing: use the build dir (cd build/x86_64-linux-gnu && cmake --build . && cmake --install .). A `cmake --install .` in the source root fails on the missing lws.so AFTER removing the installed one (2026-11-20 incident); lws.so then has to be rebuilt and reinstalled."
     verified: "2026-11-20 live on js-engines (freellm, auto), twice, the second time on the rebased build (qjs-lws ac8d717): monitor showed request, reasoning, tool call (list_directory) with its result, answer, idle; steer sent mid-request (before any reasoning arrived) cancelled the running request (interrupted in both send and steer output) and the steering line ran as the next request to its answer; a steer on an idle session behaves as send; restart of the live session; also against a bare ControlSocket"
@@ -1269,3 +1272,103 @@ tools:
       - "Only --help is mapped, not -h (some tools define their own -h)."
       - "A tool with no defined options (timeinfo) prints just the usage header for --help."
     verified: "2026-12-09 --help on temper, timeinfo, echomidi"
+
+  # --- semantic move-destination planning (extract-js.js + coderank-query.js) ---
+
+  extract-js:
+    path: ~/Sources/phalanx/tools/extract-js.js
+    project: phalanx
+    group: js-analysis
+    rating: 4
+    status: verified
+    what: >-
+      Grades functions/classes of a JS module by migration cost (invasiveness + destination fit
+      into lib/), prints cheapest first, and generates a dependency-ordered migration script with
+      rollback. Static destination classifier uses import anchoring, caller-majority bias, and
+      token scoring. With --semantic it refines destination fit via CodeRankEmbed
+      (coderank-query.js over .coderank-index.json), using the function's preamble comment and
+      body as the query card. New-file names are coarsened one context level
+      (terminalColorGUI -> terminal-color.js / color.js, not terminal-color-gui.js).
+    modes:
+      table: bun tools/extract-js.js repl.js
+      table_all_gain: bun tools/extract-js.js repl.js --all --sort=gain --closures
+      plan: >-
+        bun tools/extract-js.js repl.js --plan=25 --plan-out=migration-plan.sh --commit
+        --smoke-test='node --check %F && node --check %D' --closures
+      plan_semantic: >-
+        bun tools/extract-js.js repl.js --plan=25 --plan-out=migration-plan.sh --commit
+        --smoke-test='node --check %F && node --check %D' --closures
+        --semantic --semantic-thresh=0.30 --semantic-margin=0.12
+        --semantic-index=<proj>/lib/.coderank-index.json
+        --semantic-script=~/Sources/qjs-ort/examples/coderank-query.js
+        --semantic-model=~/Sources/qjs-ort/models/sirasagi62--code-rank-embed-onnx
+      semantic_flag_only: add --semantic-no-override (never changes static destination)
+      json: bun tools/extract-js.js repl.js --json
+    speed: >-
+      Static pass is instant. With --semantic it spawns one qjsm coderank-query.js per item
+      (~0.6-0.8 s per function: model load + WordPiece + one forward pass); the model is reloaded
+      per call (no daemon), so a 100-item plan costs ~1 minute of semantic time.
+    gotchas:
+      - "Requires bun (meriyah parser via ../../plot-cv/lib/meriyah.js). Run from the project root
+        (lib/ resolution, --mover default ./tools/move-function.js)."
+      - "Semantic override is deliberately conservative: never overrides new-file destinations
+        (isNewFile), import-anchored destinations, caller-bias destinations, or coarse-hit
+        reuse; requires the static destination to be present in candidates with sim < thresh
+        and the top candidate to beat it by --semantic-margin (default 0.10). Override to top
+        semantic file only when it exists on disk."
+      - "coderank-query.js must accept --text-file=FILE, --model=DIR, --top=N and print lines
+        '  <sim>  [file|dir]  <path>'; extract-js.js parses them with
+        ^\\s*([0-9.]+)\\s+\\[(file|dir)\\]\\s+(.+)$ . If the script is given a relative --model it
+        resolves relative to cwd and fails with 'Load model ... File doesn't exist'."
+      - "The semantic pass uses the function preamble comment (contiguous //, /* */ block above
+        the declaration) + the function body, written to a temp file under cwd; the temp file
+        is removed after each query."
+      - "New-file coarsening strips role suffixes (-gui, -ui, -view, -pane, -widget, -helper,
+        -util, -manager, -controller, -handler, -hook) and CamelCase role endings (GUI, Ui, View,
+        Pane, Helper, Util, ...) down to the last meaningful word; if the coarsened path matches
+        an existing lib/ file, that existing file is used instead of creating a new one."
+      - "Table marks: [NEW] new file/dir, ⚑ caller-bias, ◆ semantic override, ⚠ semantic LOW.
+        Generated script comments include '[NEW]' and '#   semantic: <sim> (overridden from ...
+        | LOW ...)' plus '#   semantic-top: ...'."
+      - "Plan step order is intra-file dependency topological (--dep-order default on); --plan=PCT
+        selects cheapest items until PCT% of extractable lines."
+      - "Entrypoint (main/run/cli) and container items (with nested migratable children) are excluded
+        from plans unless --all / --grep forces them."
+    verified: "2026-12-14 on phalanx repl.js / lib/.coderank-index.json: static plan + semantic pass (contextLines -> tui/context-pane 0.686, considerTakeover false-override caught and guarded)"
+
+  coderank-query:
+    path: ~/Sources/qjs-ort/examples/coderank-query.js
+    project: qjs-ort
+    group: js-analysis
+    rating: 4
+    status: verified
+    what: >-
+      Embeds a text card (or a function extracted from a file) with CodeRankEmbed via ort.so
+      and ranks it against a pre-built .coderank-index.json of directory and source-file vectors
+      (cosine). Prints top candidates as '  <sim>  [file|dir]  <path>' lines. Used by
+      extract-js.js --semantic; also usable interactively to ask where a function belongs.
+      Companion coderank.js builds the index.
+    modes:
+      text_file: qjsm examples/coderank-query.js <index.json> --text-file=CARD.txt --model=MODELDIR --top=5
+      text: qjsm examples/coderank-query.js <index.json> --text "function card" --top 10
+      file_fn: qjsm examples/coderank-query.js <index.json> path/to/file.js fnName --top 10
+      index_build: qjsm examples/coderank.js /path/to/lib --query "Represent this query for searching relevant code: ..."
+    speed: ~0.6-0.8 s per query on CPU (model load ~0.3 s + tokenize + one forward pass); index build ~0.7 s per file/dir entry.
+    gotchas:
+      - "Requires QUICKJS_MODULE_PATH pointing at qjs-ort build dir (ort.so) and the model directory
+        models/sirasagi62--code-rank-embed-onnx (model.onnx 522 MB + tokenizer.json 0.7 MB).
+        Pass --model=DIR explicitly when running from another project; the default is resolved
+        relative to script dir then cwd."
+      - "Tokenizer must be WordPiece (cls=101, sep=102, unk=100, pad=0, BertNormalizer lowercase:true).
+        An earlier BPE/ByteLevel implementation split everything into single characters; check
+        --verbose in coderank.js for '[CLS] file : tui / pager . js' not '[CLS] f i l e'."
+      - "Index files[].path values are lib-relative WITH .js (tui/context-pane.js); extract-js.js
+        matches both with and without .js when locating the static destination in candidates."
+      - "Output format is parsed by extract-js.js; keep '  <sim.toFixed(4)>  [file|dir]  <path>'
+        with two spaces."
+      - "For code->code similarity (function -> file) do NOT prepend the NL query instruction
+        ('Represent this query for searching relevant code: '); that prefix belongs only to
+        natural-language queries. The index was built from file/dir cards without it."
+      - "sentence_embedding output [1,768] is used directly; token_embeddings [1,T,768] is
+        available but not used."
+    verified: "2026-12-14 on phalanx lib/.coderank-index.json: contextLines -> tui/context-pane.js 0.686, tui/context-usage.js 0.599, tui/context-view.js 0.544"

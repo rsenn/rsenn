@@ -1,0 +1,35 @@
+<section class="hero">
+  <div>
+    <span class="eyebrow">Local AI development harness</span>
+    <h1>{{NAME}}: one tool loop, shared by human and model</h1>
+    <p class="lede">Phalanx runs AI coding agents locally against your repo. Every model tool gets a matching slash command with the same approval gates — 18 tools, one <code>executeTool()</code>, no special paths.</p>
+    <div class="cta">
+      <a class="btn primary" href="overview.html">Overview</a>
+      <a class="btn" href="{{GITHUB}}" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <x-code lang="sh">
+    qjsm repl.js --model qwen2.5:14b --root ~/Sources/phalanx
+    /read_file --path lib/agent/tool-loop.js --start 1 --end 40
+  </x-code>
+</section>
+
+<main>
+  <section class="section">
+    <h2>Why {{NAME}}</h2>
+    <p class="sub">Your code, your models, your approval gates. Nothing leaves the machine except the model call you explicitly make.</p>
+    <div class="grid">
+      <article class="card"><span class="ico">01</span><h3>One tool surface</h3><p>The TOOLS registry in agent/tool-requests.js is the single source: 18 tools for the model, and generated /tool_name commands for you. A tool added to the registry is completable in the REPL at the next boot.</p></article>
+      <article class="card"><span class="ico">02</span><h3>Approval gates, shared</h3><p>Writes ask approveWrite, shells go through confirmRun and the AST-level shell_execute_harness filter — on both the model path and the human path, because both funnel into executeTool().</p></article>
+      <article class="card"><span class="ico">03</span><h3>Universal scratchpad</h3><p>Every session has a private scratchpad (per user, project and session) the model may use; path traversal out of it is rejected by isInScratch().</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Install</h2>
+    <x-code lang="sh">
+      git clone {{GITHUB}}.git
+      cd {{NAME}}
+    </x-code>
+  </section>
+</main>

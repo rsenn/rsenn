@@ -193,8 +193,11 @@ if (FAMILY)
   for (const n of listSites()) {
     const c = n === opts.site ? CONFIG : (await import(SITES + '/' + n + '/site.config.js')).default;
 
-    if (c.family === FAMILY) SIBLINGS.push({ site: n, name: c.name || n, mark: c.mark || '', tagline: c.tagline || '' });
+    if (c.family === FAMILY) SIBLINGS.push({ site: n, name: c.name || n, mark: c.mark || '', tagline: c.tagline || '', rank: c.familyRank || 0 });
   }
+
+/* familyRank (default 0) sorts a site below the others in the menu; ties keep the alphabetical order */
+SIBLINGS.sort((a, b) => a.rank - b.rank);
 
 /* ------------------------------------------------------------------ nav */
 

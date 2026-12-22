@@ -6,7 +6,7 @@ export default {
   repo: 'rsenn/js-engines',
   branch: 'main',
   name: 'js-engines',
-  mark: '{ }',
+  mark: '⛭',
   tagline: 'Run unmodified QuickJS native modules on SpiderMonkey, V8, JavaScriptCore, Bun, Node and Deno.',
   description: 'A wrapper layer that implements the QuickJS C API on top of other JavaScript engines, so one native module binary loads on SpiderMonkey, V8 and JavaScriptCore, on Bun/Node/Deno through N-API, and in the browser through Emscripten.',
   license: 'MIT',

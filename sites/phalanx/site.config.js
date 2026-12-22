@@ -14,7 +14,7 @@ export default {
 
   // examples: {},             // generate examples.html from the checkout's examples/
   // pages: [{ out: 'play.html', body: 'play.html', title: 'Playground', cls: 'play' }],
-  // files: [{ src: 'build/wasm/app.wasm', out: 'assets/app.wasm', optional: true }],
+  files: ['subagents', 'network', 'gateway', 'models'].map((n) => ({ site: `shots/${n}.png`, out: `assets/shots/${n}.png` })),
   // siteLinks: ['play.html'], // markdown links to these stay on the site
 
   // art: {

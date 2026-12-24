@@ -201,7 +201,9 @@ SIBLINGS.sort((a, b) => a.rank - b.rank);
 
 /* ------------------------------------------------------------------ nav */
 
+/* an entry of `pages` is [src, out, label] or a nested { sub, pages } */
 const NAV = CONFIG.nav.map(g => ({ group: g.group, pages: g.pages.slice() }));
+const flatten = pages => pages.flatMap(p => (Array.isArray(p) ? [p] : flatten(p.pages)));
 
 /* examples/ -> one generated page; appended to the sidebar as its own group */
 const EXAMPLES = CONFIG.examples
@@ -219,7 +221,7 @@ if (EXAMPLES) NAV.push({ group: 'Examples', pages: [[null, EXAMPLES.out, EXAMPLE
 
 const PAGES = [];
 for (const { group, pages } of NAV)
-  for (const [src, out, title] of pages) PAGES.push({ src, out, title, group });
+  for (const [src, out, title] of flatten(pages)) PAGES.push({ src, out, title, group });
 
 const bySrc = new Map(PAGES.filter(p => p.src).map(p => [p.src, p]));
 
@@ -400,16 +402,22 @@ const HAS_ART_CSS = !!(ART.decor || ART.font);
 
 function sidebar(page) {
   const here = dirname(page.out);
-  let html = '';
-  for (const { group, pages } of NAV) {
-    html += '<div class="navgroup"><h3>' + group + '</h3><ul>';
-    for (const [, out, title] of pages) {
-      const cls = out === page.out ? ' class="here"' : '';
-      html += '<li><a href="' + escAttr(relative(here, out)) + '"' + cls + '>' + title + '</a></li>';
-    }
-    html += '</ul></div>';
-  }
-  return html;
+  /* a sub group is a <details>, open when it holds the current page */
+  const list = pages =>
+    '<ul>' +
+    pages
+      .map(p => {
+        if (!Array.isArray(p)) {
+          const open = flatten(p.pages).some(([, out]) => out === page.out) ? ' open' : '';
+          return '<li><details class="navsub"' + open + '><summary>' + p.sub + '</summary>' + list(p.pages) + '</details></li>';
+        }
+        const [, out, title] = p;
+        const cls = out === page.out ? ' class="here"' : '';
+        return '<li><a href="' + escAttr(relative(here, out)) + '"' + cls + '>' + title + '</a></li>';
+      })
+      .join('') +
+    '</ul>';
+  return NAV.map(({ group, pages }) => '<div class="navgroup"><h3>' + group + '</h3>' + list(pages) + '</div>').join('');
 }
 
 function toc(headings) {

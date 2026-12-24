@@ -46,7 +46,7 @@ tools/site/new-site.sh <name> --tagline … --description … --accent '#rrggbb'
 | key | meaning |
 |-----|---------|
 | `repo`, `branch`, `name`, `mark`, `tagline`, `description`, `license` | identity; `mark` is the glyph before the brand name |
-| `nav` | `[{group, pages: [[md source, output path, sidebar label], …]}]`. A `doc/**.md` not listed is not built; links to it fall back to a github.com blob URL |
+| `nav` | `[{group, pages: [[md source, output path, sidebar label], …]}]`; an entry of `pages` may also be `{sub: label, pages: […]}`, a collapsible sub group. A `doc/**.md` not listed is not built; links to it fall back to a github.com blob URL |
 | `topnav` | `[[label, site-relative href], …]`; a GitHub link is always appended |
 | `search` | `true` emits `assets/search-index.js` (pages, headings, member-table rows) and the search box |
 | `examples` | `{}` adds `examples.html` built from the checkout's `examples/` (options: `dir out title exts skip maxBytes`) |

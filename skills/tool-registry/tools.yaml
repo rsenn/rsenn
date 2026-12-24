@@ -57,6 +57,8 @@ tools:
       amalgamate: extract-c.js -M lib --name N [--guard G] [-o F]  # header + #ifdef N_IMPL + all .c (checked: gcc -fsyntax-only with -DURI_IMPL)
       unused_identifiers: extract-c.js -i -c -C 0 -l DIR...      # 0 references
       unreachable: extract-c.js -d -m main -l DIR...             # not reachable from entry points
+      unused_functions: extract-c.js -u [-m NAME,..] [-p RE] DIR...   # defined in a .c, referenced nowhere in DIRs, exit 2 if any (checked 2026-12-23 shish lib src, 80 hits)
+      unimplemented_protos: extract-c.js -y HEADER DIR...        # prototypes of HEADER no .c in DIRs defines, exit 2 if any (checked 2026-12-23 shish lib/buffer.h)
       macros: extract-c.js -F define,macro -l FILE
       preprocessed: -E / -e 'gcc -E -Iinclude' / -I DIR
     speed: ~4 s listing shish src/, ~10 s for -i over src/+lib/ (1 core). Cache JSON in scratch.
@@ -68,7 +70,7 @@ tools:
       - "-S: a non-static function absent from the header and used by one function becomes static in that function's file; programs are added as the first lib of program(<prog> ...), tests/CMakeLists.txt link_libraries is only a reminder."
       - "A vtable-style C API (ONNX Runtime: functions only as members of `struct OrtApi`, reached through `OrtGetApiBase()->GetApi()`) lists no functions: `-l [-p '^Ort'] onnxruntime_c_api.h` prints nothing. `-t -F struct` has them: the `OrtApi` entry carries them in `.methods` (429 in ORT 1.32, `size` 0), `-t -F enum` lists the enums (1.3 s for the 430 KB header)."
       - "Positional args are files or DIRs; a shell glob that matches nothing (src/*.c with nested dirs) just yields 'cannot read' / an exception."
-      - "-J (join_lib): fixed 2026-11-03 (internal headers inlined, #if around includes kept); verified arena mmap path scan utf8 open str fmt byte hashmap compile with -I shish -I shish/lib. Exit code 2 remains for pre-existing warnings (mmap_unmap defined twice under #if, mmap_msync_wasi not in header). c-utils `dir` compiles only with -I c-utils -I c-utils/lib (needs str_dup, which shish str.h lacks). Installed /usr/local/bin/extract-c.js gets extract-c-split.js after the next qjs-modules cmake install; until then run quickjs/qjs-modules/utilities/extract-c.js."
+      - "-J (join_lib): fixed 2026-11-03 (internal headers inlined, #if around includes kept); verified arena mmap path scan utf8 open str fmt byte hashmap compile with -I shish -I shish/lib. Exit code 2 remains for pre-existing warnings (mmap_unmap defined twice under #if, mmap_msync_wasi not in header). c-utils `dir` compiles only with -I c-utils -I c-utils/lib (needs str_dup, which shish str.h lacks). Since 2026-12-23 extract-c.js imports `lang/c.js` and `lang/c/split.js` (qjs-modules `lib/lang/`), which the installed copy lacks until the next qjs-modules install: run `utilities/extract-c.js` from the repo with QUICKJS_MODULE_PATH=<repo>/lib;<qtool --env>."
     verified: "2026-11-24 on onnxruntime_c_api.h (struct/enum), 2026-10-14 on shish src/ lib/"
 
   extract-comments:
@@ -355,15 +357,17 @@ tools:
       conventions: qjs-ffi-genbindings --library=libsqlite3.so.0 --cstring=sqlite3_column_text --handle=sqlite3:sqlite3_close --out=sqlite3_open:ppDb --owned-return=sqlite3_mprintf:sqlite3_free /usr/include/sqlite3.h  # text, closable handles, out-parameters, owned strings
       specs: qjs-ffi-genbindings --emit-specs foo.h
       other_runtime: --target=bun|deno|node (needs --library)
+      umbrella: qjs-ffi-genbindings --library=libSDL2-2.0.so.0 --ffitype --structs --describe --follow-includes -I/usr/include/SDL2 /usr/include/SDL2/SDL.h -o sdl2.js  # umbrella header: --follow-includes is essential
       cxx: --c++ --std=c++17 --namespace=ns foo.hpp
     speed: 0.1 s for a 5-line header (clang parse dominates on real headers; condensed AST cached in .tmp/gen-bindings).
     gotchas:
       - "Needs clang (/usr/bin/clang present). Missing system include dirs show as warnings; add -I."
+      - "Umbrella headers (SDL.h, which #includes sub-headers) bind only the functions declared in that file itself without --follow-includes (SDL: 5 vs 2190 exports). Pass --follow-includes to reach sub-header declarations. Struct-by-value params/returns are skipped (10 for SDL, all GUID/gamecontroller) and listed in a comment at the file's end."
       - "Without --library symbols are looked up in RTLD_DEFAULT."
       - "Output is for the qjs-ffi (script) route; the quickjs-native-bindings route is hand-written C. Use the IR to design the latter."
       - "The installed command runs /usr/local/share/qjs-ffi (a copy); to try a checkout run qjsm <qjs-ffi>/tools/gen-bindings.js with the qtool --env module path."
       - "A struct and a function of one name: the class is NAME_t. A symbol missing from the library is a stub that throws on call (all targets, tested on node 26). C++: a literal default argument may be left out of a call; a trivially copyable class (ImVec2, also with one plain base) and a template instance (cv::Size_<int>, Vec<float, 3>, W<Size_<int>>) are bound by value; std::string and non-literal defaults are not. --describe/--jsdoc show defaults. --handle/--out/--owned-return are per function name (--out-auto guesses out*/pp* and handle ** parameters), qjs target only; --out and --owned-return reach C++ functions and methods as ns::Class::method:arg, --handle does not; a handle nobody closed is closed by GC in no fixed order (sqlite3_close can fail with SQLITE_BUSY while statements are open)."
-    verified: "2026-10-15 nanovg (87 bound), C++ defaults and by-value classes/templates (tests/cxx/defaults.hpp, cxxvalue.hpp), sqlite (loads without --exclude; open/prepare/step/column text via --out/--handle/--cstring), tests/cxx/wrappers.h"
+    verified: "2026-10-15 nanovg (87 bound), C++ defaults and by-value classes/templates (tests/cxx/defaults.hpp, cxxvalue.hpp), sqlite (loads without --exclude; open/prepare/step/column text via --out/--handle/--cstring), tests/cxx/wrappers.h; 2026-12-20 SDL2 umbrella (SDL.h --follow-includes: 2190 exports, 10 skipped struct-by-value)"
 
   qjs-ffi-genstructs:
     path: /usr/local/bin/qjs-ffi-genstructs

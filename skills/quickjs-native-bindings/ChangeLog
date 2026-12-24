@@ -103,5 +103,11 @@
 - 2026-12-10
   rule: nesting of quickjs and qjs-* projects is one level deep, never two (cmake.md BUILD_QUICKJS, SKILL.md section 24)
 - 2026-12-24
+  cmake.md: init file tests JS_SHARED_LIBRARY, make_module overrides INSTALL_RPATH
+- 2026-12-24
+  section 3: rules for static state with several contexts or runtimes
+- 2026-12-24
+  static state: teardown anchor, stale runtime records, ng class id checks by name
+- 2026-12-24
   section 13: importing os.setReadHandler from c synchronously and what
   quickjs-ng does with a throwing read handler

@@ -234,3 +234,5 @@ Order matters, each step ends with the project building and its tests green.
   "TypedArray | DataView | ArrayBuffer" resolution of its comment does not work for DataView;
   `JS_NewTypedArray(ctx, 1, &buf, kind)` makes a length 0 array. Not fixed there, owners decide. Roadmap step 3
   (one element-kind parametrised family) can start from qjs-ort `js-utils.c`.
+- 2026-12-24: a closure-object helper (qjs-lws `js_function_cclosure`) must register its class per runtime
+  (`JS_IsRegisteredClass`), not while its static id is 0.

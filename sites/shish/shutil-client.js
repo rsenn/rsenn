@@ -23,7 +23,7 @@ window.shish = (function () {
           var parseRaw = Module.cwrap('shutil_parse_ast', 'number', ['string', 'number']);
           var free = Module.cwrap('shutil_free', null, ['number']);
           var UTF8ToString = Module.UTF8ToString;
-          var LOC_MODE = { loc: 0, range: 1, both: 2 };
+          var LOC_MODE = { none: 0, loc: 1, range: 2, both: 3 };
 
           resolve({
             /** @returns {{ok: true, text: string} | {ok: false}} */
@@ -35,7 +35,7 @@ window.shish = (function () {
               return { ok: true, text: text };
             },
             /**
-             * @param {'loc'|'range'|'both'} [locMode] which position field(s)
+             * @param {'none'|'loc'|'range'|'both'} [locMode] which position field(s)
              *   each node carries; 'range' (or 'both') is what findVarOccurrences
              *   below needs -- 'loc' alone requires no parser support for it.
              * @returns {{ok: true, ast: object} | {ok: false}}

@@ -465,6 +465,25 @@ obj = js_object_from_target(ctx, new_target, class_id);   /* JS_EXCEPTION: free 
 
 No static proto or ctor variables are needed: the fallback prototype is `JS_GetClassProto(ctx, id)`.
 
+### Static state: a second context or runtime (`os.Worker`) uses the same `.so`
+
+- **Lazy class registration tests the runtime, not the id**: `JS_NewClassID` always, then
+  `if(!JS_IsRegisteredClass(rt, id)) JS_NewClass(...)`. `if(id == 0)` registers in the first runtime only; the
+  others silently get non-callable objects (qjs-lws closure class, 2026-12-24: a second runtime's server was dead). Enough on vanilla only: on ng
+  another module may already hold that id in the second runtime (see the last-but-one bullet).
+- **No static `JSValue` protos or ctors**: the last context to import wins and the references are never freed.
+  `JS_SetClassProto`/`JS_GetClassProto` is per context.
+- **A static `JSContext*` or callback `JSValue` (log handler) belongs to one runtime**: keep it per runtime.
+- **quickjs-ng allocates class ids per runtime**: a preassigned static id does not advance the allocator of a
+  second runtime, so another module can be handed the same id (seen 2026-12-24).
+- **A per-context teardown hook without a visible property**: put an object of a private class in that class's
+  prototype slot (`JS_SetClassProto`/`JS_GetClassProto`); it is finalized with the context and may mark JSValues.
+- **A record keyed by `JSRuntime*` can outlive its runtime** (leaked objects) and a new runtime often gets the same
+  address: the first import finds no class of the module registered there, drop the old record then.
+- **quickjs-ng: tell an own class from another module's by name** (`JS_GetClassName`), `JS_IsRegisteredClass` alone
+  says yes for a stranger holding the same id. Advance the allocator past the highest preassigned id first.
+- Test with an `os.Worker` that imports the module after the main thread used it.
+
 ## 4. `JSValue` ownership cheat-sheet
 
 The single most common source of leaks/use-after-free/double-free across

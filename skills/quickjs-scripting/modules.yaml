@@ -76,7 +76,7 @@ modules:
       choice for file I/O. Callback and stream forms exist; promises live in
       fsPromises.
     notes:
-      - "readFileSync(path) without an encoding returns an ArrayBuffer on quickjs, a Buffer on node/bun/deno. Pass 'utf8' for text; wrap binary results as new Uint8Array(x)."
+      - "readFileSync(path) without an encoding returns a Buffer on qjsm, node, bun and deno (qjsm returned ArrayBuffer before 2026-10). Pass 'utf8' for text; normalise binary as new Uint8Array(b.buffer, b.byteOffset, b.byteLength)."
       - "existsSync() returns undefined, not false, for a missing path (lib/fs.js:802 has no `return false`). Write `!!fs.existsSync(p)` if the result is compared or printed."
       - "fs.promises is undefined on quickjs; use fsPromises (below)."
       - "Bare 'fs' works on quickjs, node and bun; deno needs the import map (or the node: prefix, which quickjs cannot resolve)."

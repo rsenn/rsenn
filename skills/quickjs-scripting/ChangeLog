@@ -75,3 +75,7 @@
   added: a node Buffer shares memory and is not a plain Uint8Array, normalise input to a plain view; TextDecoder fatal is portable
 - 2026-12-08
   added a Web servers section: Bun.serve shim vs native lws createServer, upgrade constraints, test pattern
+- 2026-12-24
+  added: os.ttySetRaw has no restore, use misc ttySetRaw
+- 2026-12-24
+  unix sockets with bun.listen and bun.connect, synchronous sleep, readFileSync reads proc files

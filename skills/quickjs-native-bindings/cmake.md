@@ -236,6 +236,10 @@ A `quickjs-<name>.a` is linked next to others into one binary, so it must export
 #endif
 ```
 
+- The module's init file must pick the symbol name on `JS_SHARED_LIBRARY`, not on a module define such as
+  `JS_<NAME>_MODULE`: `make_module` sets that one on the static target too.
+- `make_module` sets the target's `INSTALL_RPATH` itself. A project that needs more (e.g. a library prefix under
+  `/opt`) sets `INSTALL_RPATH` again after `make_module`.
 - `JS_SHARED_LIBRARY` is defined for the shared target only (`make_module` does this; a hand-written
   target must too). A helper that declares exports must not be named `js_init_module_<name>`
   (qjs-sound used `js_<name>_add_exports`).

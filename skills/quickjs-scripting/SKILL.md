@@ -96,13 +96,21 @@ quickjs-only.
   (`fsp.mjs`) and provide one variant of that file per runtime, or use the
   `*Sync` functions from `fs`. Never scatter runtime tests through the script.
 - **`std.loadFile()` returns `''` for `/proc` and `/sys` files** (their size is 0): read them with
-  `std.open(p, 'r').readAsString()`. `fs.readFileSync` has the same gap on qjsm (node reads them).
+  `std.open(p, 'r').readAsString()`. `fs.readFileSync` reads them on a current qjsm (checked 2026-12-24).
+- **Synchronous sleep**: `Atomics.wait` throws "cannot block in this thread" on qjsm; `Bun.sleepSync` works on
+  qjsm and bun.
+- **UNIX sockets**: `Bun.listen`/`Bun.connect({ unix })` run on bun and on qjsm with qjs-lws. Differences
+  (checked 2026-12-24): bun's `write` takes only part of a large chunk (queue the rest, flush in `drain`);
+  qjs-lws takes it all but sends it on a later loop turn, so it is lost on `process.exit` in the same tick and on
+  `listener.stop()`; a failed connect calls `error` unless `connectError` is given. `stop()` unlinks the socket
+  path on both, so a delayed stop can remove a successor's file.
 - **Reading stdin on qjsm**: `fs.readFileSync('/dev/stdin')` throws `RangeError: invalid array index` (size 0) and `readFileSync(0)` fails with ENOENT. Loop `fs.readSync(0, buf.buffer)` until it returns 0, collect the chunks and decode once with `TextDecoder` (checked 2026-11-05 on a pipe).
 - **Never import `std` or `os`** (quickjs-only) in a portable script. The
   same jobs are done by `process` and `fs`.
 - **Text vs bytes**: always pass an encoding for text (`readFileSync(p, 'utf8')`);
-  for binary wrap the result: `new Uint8Array(result)`. qjsm returns an
-  ArrayBuffer where node returns a Buffer.
+  for binary `fs.readFileSync(p)` returns a `Buffer` on qjsm, node, bun and deno
+  (qjsm returned `ArrayBuffer` before 2026-10). Normalise with
+  `new Uint8Array(b.buffer, b.byteOffset, b.byteLength)` to copy away from any pooled Buffer.
 - **A node `Buffer` is a `Uint8Array` that shares memory**: `buf.slice()` returns a view, and
   `fs.readFileSync` may hand out a pooled `Buffer`, so a library that stores `input.slice(...)` of its
   argument aliases unrelated memory and `deepStrictEqual` rejects `Buffer` against `Uint8Array`. Normalise
@@ -130,6 +138,9 @@ quickjs-only.
   prefix (a directory: `EADDRINUSE`). Build the address from the raw struct (`new SockAddr(buf)`, family `setUint16(0,
   AF_UNIX, true)` then the path bytes), keep paths under that limit and check it at run time (checked 2026-11-19).
 - **Timing**: `import { performance } from 'perf_hooks'`; qjsm has no global.
+- **`os.ttySetRaw` cannot restore**: it ignores a second argument, and a second call saves the raw state as the one to
+  restore at exit, so the shell stays without echo. Use `ttySetRaw` from `misc`: `(0, false, true)` enters raw mode with
+  ^C read as byte 3, `(0, true)` restores. A JS `SIGINT` handler does not run while `os.read` blocks (checked 2026-12-24).
 - **Timers fire while `qjsm -i` waits at the prompt** (checked 2026-11-29 with a `setTimeout` typed into a piped
   session), so a REPL helper may run a `sleep`-driven loop in the background; top-level `await` works in `-i` too.
 - **Network globals**: `fetch`, `Request`, `Response`, `Headers`, `FormData`, `URL`, `AbortController`, `Bun.serve`

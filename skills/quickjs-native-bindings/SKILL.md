@@ -1263,6 +1263,14 @@ worth noting as a third valid strategy: **sidestep the realtime callback
 entirely** if the library offers a synchronous/blocking alternative,
 rather than bridging it).
 
+**Reaching `os.setReadHandler` from C without running pending jobs**: eval the
+module `export { setReadHandler } from 'os';` (`JS_EVAL_FLAG_COMPILE_ONLY`,
+then `JS_EvalFunction`, then `JS_GetModuleNamespace`); it is synchronous.
+Cache the function per context, because every evaluated module stays loaded.
+quickjs-ng ends the event loop when a read handler throws; vanilla prints the
+exception and goes on. A registered handler keeps the loop alive: to unref,
+set it to `null`, and register it again to ref.
+
 **A binding that only needs to hand a call from a foreign thread to JS**
 (no deadline, return value not needed) can use qjs-ffi's `JSCallback` with
 `threadsafe: true` instead of writing the queue: it copies the arguments

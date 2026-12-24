@@ -102,3 +102,6 @@
   BuildQuickJS.cmake: nested quickjs gets -DMODULE_<X>=OFF for every known qjs-* project (no sibling glob), and DEPS_MISSING=DISABLE by default
 - 2026-12-10
   rule: nesting of quickjs and qjs-* projects is one level deep, never two (cmake.md BUILD_QUICKJS, SKILL.md section 24)
+- 2026-12-24
+  section 13: importing os.setReadHandler from c synchronously and what
+  quickjs-ng does with a throwing read handler

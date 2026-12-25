@@ -49,13 +49,17 @@ export default {
         ['doc/js-callback.md', 'docs/js-callback.html', 'JSCallback'],
         ['doc/pointers.md', 'docs/pointers.html', 'Pointers and memory'],
         ['doc/struct.md', 'docs/struct.html', 'Classes as types'],
+        ['doc/cxx.md', 'docs/cxx.html', 'CXXFunction'],
         ['doc/c-compiler.md', 'docs/c-compiler.html', 'C compiler'],
         ['doc/misc.md', 'docs/misc.html', 'Miscellaneous'],
       ],
     },
     {
       group: 'Tools',
-      pages: [['doc/gen-bindings.md', 'docs/gen-bindings.html', 'Generating bindings']],
+      pages: [
+        ['doc/gen-bindings.md', 'docs/gen-bindings.html', 'Generating bindings'],
+        ['doc/generated-vs-handwritten.md', 'docs/generated-vs-handwritten.html', 'Generated vs hand-written'],
+      ],
     },
     {
       group: 'More',

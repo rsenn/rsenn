@@ -1738,6 +1738,12 @@ code); build it from `CMAKE_SHARED_LIBRARY_SUFFIX` (or, outside CMake,
 detect the platform) instead, or the binding silently only works on the
 platform it was written on.
 
+**Data files a module reads at run time** (headers, a support library) are installed next to the module
+(`${QUICKJS_C_MODULE_DIR}/<name>/`) and found from the module's own path (`dladdr()` plus `realpath()`,
+`GetModuleHandleEx(FROM_ADDRESS)` plus `GetModuleFileName` on Windows), with the build tree as fallback. A build
+directory compiled in as their path breaks as soon as that tree is gone, and a passing test suite run from the build
+tree never shows it: test from a `DESTDIR` staging install with the build directory renamed (qjs-ffi `compiler.c`).
+
 ## 21. CMake: building a module both shared and static, from the same sources
 
 > **Current state (verified 2026-10):** the canonical `cmake/QuickJSModule.cmake` (qjs-modules)

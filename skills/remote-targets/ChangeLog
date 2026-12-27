@@ -45,3 +45,5 @@
   emscripten: js-library serializes typed-array literals, -fwasm-exceptions for catching C++ throws, AudioWorklet environment flags, fixed memory
 - 2026-12-03
   emscripten: function pointer casts trap (EMULATE_FUNCTION_POINTER_CASTS), undefined array element in a js-library literal
+- 2026-12-27
+  mingw knowledge: wine exit 53 is a missing dll, exclusive listen ports in winsock

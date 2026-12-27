@@ -2,3 +2,9 @@
   new skill with the lessons of the usb midi planner run
 - 2026-12-27
   invocation with session and goal, qwen3.8-27b and a bridge planner by default
+- 2026-12-27
+  lessons from the USB-Stack run: wrong worker model, 504, cap and max-chars, remote answers
+- 2026-12-27
+  lessons of a qjs-lws bug run (bridge 502, refusing a prompt, worker token cap)
+- 2026-12-27
+  added lessons on the qwen code-block gutter and on restarts ending a run

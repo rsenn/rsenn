@@ -141,6 +141,10 @@ quickjs-only.
   path**: in qjsm 757b576bf8ab-dirty `new SockAddr(AF_UNIX).byteLength` is 28, so 26 bytes of path; a longer path binds a
   prefix (a directory: `EADDRINUSE`). Build the address from the raw struct (`new SockAddr(buf)`, family `setUint16(0,
   AF_UNIX, true)` then the path bytes), keep paths under that limit and check it at run time (checked 2026-11-19).
+- **`dbi` (qjs-modules `lib/dbi.js`) with sqlite**: `db.exec(sql)` runs the statement when called, the promise only
+  carries the result or error, so writes work from a synchronous callback (a COMMIT still follows a failed INSERT).
+  `db.quote(arrayBuffer)` gives `X'..'`, `db.quote(uint8array)` gives JSON text: pass `u.slice().buffer` (checked
+  2026-12-27).
 - **Timing**: `import { performance } from 'perf_hooks'`; qjsm has no global.
 - **`os.ttySetRaw` cannot restore**: it ignores a second argument, and a second call saves the raw state as the one to
   restore at exit, so the shell stays without echo. Use `ttySetRaw` from `misc`: `(0, false, true)` enters raw mode with
@@ -239,10 +243,20 @@ from its directory: `lib/loaders/*.js` use `std` and `os`, since `import 'fs'` f
 (`could not load module filename 'node/events'`). After editing such a file, rebuild qjsm: an import of it,
 even by absolute path, can load the compiled copy.
 
+A new `lib/` module needs its entry in qjs-modules `cmake/qjsm.cmake`, and a build directory with a cached
+`BUILTIN_MODULES` still leaves it out: reconfigure it with `cmake -UBUILTIN_MODULES .` or use a fresh one (checked
+2026-12-27).
+
 To run against a repo's `lib/` instead, give absolute paths:
 `QUICKJS_MODULE_PATH="$PWD/build/<triplet>;$PWD/lib"`. A relative entry breaks
 a child qjsm a test starts in another cwd: the module silently resolves to the
 installed copy instead.
+
+To override a compiled-in module (to instrument or patch it), `--disable-builtin` takes the names `qjsm -l` prints,
+without `.js` (`terminal_core`, not `terminal/core`); a wrong name is ignored silently and the builtin stays.
+Builtins that import a disabled one (`util` imports `terminal/core`) must be disabled too, or the load fails. Check
+what loaded with `import.meta.resolve(spec)`: `String(fn)` shows `[native code]` for builtins either way (checked
+2026-12-27).
 
 ## 4. Verifying portability
 

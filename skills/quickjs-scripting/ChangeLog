@@ -83,3 +83,9 @@
   redirecting output: what console.log and process.stdout.write go through per runtime
 - 2026-12-27
   a rejected top-level await is silent on qjsm
+- 2026-12-27
+  running: how to override a compiled in module with disable-builtin
+- 2026-12-27
+  added dbi sqlite gotchas: exec runs at call time, quote of uint8array gives json
+- 2026-12-27
+  noted that a cached BUILTIN_MODULES leaves a new lib module out of qjsm

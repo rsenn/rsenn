@@ -120,6 +120,8 @@ quickjs-only.
   bytes on qjsm and node alike, so UTF-8-then-Latin-1 decoding is portable.
 - **Booleans**: coerce results that are compared or printed (`!!fs.existsSync(p)`).
 - **Exit** with `process.exit(n)`, not `std.exit`.
+- **A rejected top-level `await` ends a qjsm script with status 0 and no message** (checked 2026-12-27): put a
+  `.catch` on calls such as `WebAssembly.instantiate` that print and exit non-zero.
 - **A local declaration never shares a name with an import**: qjsm accepts `import { writev } from 'misc'` next to
   `export function writev` (a SyntaxError in node) and the local one wins, so a call meant for the import recurses.
   A hoisted local function also replaces the exporting module's binding for every other importer of that name.
@@ -128,7 +130,9 @@ quickjs-only.
   2026-10-20; an older installed qjsm writes them to stdout. Where stdout is data, use `process.stderr.write(...)`.
 - **Redirecting output on qjsm**: `console.log` writes through `std.out.puts`, so replacing that one function
   captures it (control sockets, a TUI transcript). The qjs-modules `repl` line editor draws with
-  `misc.ttyWrite(stdout, s)` and bypasses such a patch (checked 2026-11-19).
+  `misc.ttyWrite(stdout, s)` and bypasses such a patch (checked 2026-11-19). `process.stdout.write` bypasses it too:
+  patch `write` as well, or use `record()` from `terminal`. On bun and deno `console.log` does not go through
+  `process.stdout.write` (node's does), so patching that captures nothing there (checked 2026-12-27).
 - **`fs.rmSync` throws on a missing path** (`SyscallError`, unhandled when it is inside an async start-up); `os.remove`
   returned an error code instead. Pass `{ force: true }` where the file may not exist (checked 2026-11-19). `os` has
   `exec`, `dup`, `dup2`, `waitpid` but no `execve`: `exec(argv, { block: true })` runs the child and returns its exit

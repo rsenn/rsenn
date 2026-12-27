@@ -79,3 +79,7 @@
   added: os.ttySetRaw has no restore, use misc ttySetRaw
 - 2026-12-24
   unix sockets with bun.listen and bun.connect, synchronous sleep, readFileSync reads proc files
+- 2026-12-27
+  redirecting output: what console.log and process.stdout.write go through per runtime
+- 2026-12-27
+  a rejected top-level await is silent on qjsm

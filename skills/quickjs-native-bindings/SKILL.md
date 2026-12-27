@@ -2340,6 +2340,10 @@ Reference implementation: `qjs-lws/cmake/BuildLibwebsockets.cmake`
 naming and `QUICKJS_<UNAME>_LIBRARIES`/`_LINK_FLAGS` sidecar convention
 on top of whichever vendored-dependency variant it's linking against).
 
+**Patching a vendored library, two traps** (qjs-sound): a header may exist twice (sndobj `src/Lp.h` and
+`include/SndObj/Lp.h`, a quoted include takes the first), so patch both; and `ExternalProject_Add` does not rebuild
+after a source edit, so to see a test fail without a patch build its binary dir (`cmake --build <build>/third_party/<lib>`).
+
 **A vendored CMake project's "library only" option may still build tools and install into your prefix.**
 midifile's `BUILD_MIDILIBRARY_ONLY=ON` still built `midi2beep` and added `install(TARGETS ...)` rules that
 would land in this project's install tree; `add_subdirectory()` of such a project is wrong. Compile the
@@ -2538,6 +2542,12 @@ table) instead of `<quickjs.h>`; `QUICKJS_NG` is defined by it on ng. Call-site 
 - **Tool differences**: ng's `qjsc` has no `-v` and no `-c` (a plain run writes the bytecode array; `-e` adds `main()`),
   `qjsm.cmake` uses `QJSC_BYTECODE_OPTIONS`; ng has no `-T` trace allocator (`JSMallocState`, `JS_NewRuntime2` with the
   fork's `JSMallocFunctions`), no `quickjs-config.h`, no `JS_SetStripInfo`.
+- **A host that embeds ng statically** (txiki.js) exports no `JS_*`: `JS_EXTERN` is empty without
+  `BUILDING_QJS_SHARED` on the `qjs` target, and the executable needs `ENABLE_EXPORTS`. Build the module without
+  `-lqjs`, else a second engine copy is loaded. Such a host may have no `os`/`std` modules: `os.setReadHandler`
+  reached from C fails there.
+- **A second copy of ng working on a host's `JSContext`** (a shim loaded into an unpatched host) needs the host's
+  exact version and flags: without `-DNDEBUG` strings gain a list link and `js_alloc_string` segfaults.
 - **Module evaluation is a promise on ng.** `JS_EvalFunction` of a module returns a promise; a top-level `await` anywhere
   in its static graph leaves it pending until the job queue runs, and the fork's synchronous assumption breaks: an embedder
   that evaluates a bytecode builtin from inside its module loader (qjsm `jsm_builtin_init`) must run

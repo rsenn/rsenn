@@ -273,3 +273,9 @@ before the migration (it silently stops taking effect) - that risk has
 already been paid down across the monorepo, but keep it in mind (section
 0's closing rule) before renaming a *different*, non-`BUILD_*_MODULES`
 option that's already shipped and documented elsewhere.
+
+**Linking a module statically into another project's `qjsm`** (cross builds such as WASI):
+- pass its `quickjs-<name>.module.cmake` in qjs-modules' `EXTERNAL_MODULES`; `BUILTIN_MODULES="*;..."` changes the
+  builtin set (on WASI it loses `mmap`).
+- without `objcopy` localizing (WASI), helper names that qjs-modules' `src/utils.c` also defines are duplicate
+  symbols: keep binding helpers prefixed with the module's tag (section 17).

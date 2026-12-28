@@ -313,3 +313,13 @@ foo_init(JSContext* ctx) {
 Test with several workers importing the module at once, several contexts, a module
 loaded before yours that registers its own classes, and a clean JS_FreeRuntime
 (no assertion, clean under valgrind or ASan).
+
+A worker test must reach the values C holds. A constructor with `.prototype` never
+takes the fallback from plain `new X()`, so such a test passes on an unported module.
+Force it, and check the test fails on the old build:
+
+```js
+const target = function() {};
+target.prototype = null;
+Reflect.construct(X, args, target); // gets the module's own prototype
+```

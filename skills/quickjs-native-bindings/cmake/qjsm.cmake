@@ -297,14 +297,6 @@ function(compile_module SOURCE)
   string(REGEX REPLACE "\\.js$" "" BASE "${BASE}")
   string(REGEX REPLACE "[/]" "_" BASE "${BASE}")
 
-  #message("compile_module(\n\tSOURCE ${SOURCE}\n\tBASE ${BASE}\n)")
-
-  #if(COMPILE_MODULE_CNAME)
-  #  set(BASE "${COMPILE_MODULE_CNAME}")
-  #endif(COMPILE_MODULE_CNAME)
-
-  #message(STATUS "Compile QuickJS module '${BASE}.c' from '${SOURCE}'")
-
   set(ARGLIST "${ARGN}")
   list(POP_FRONT ARGLIST OUT)
 
@@ -323,8 +315,6 @@ function(compile_module SOURCE)
   relative_paths(OUTPUT_FILE "${MODULES_DIR}" "${OUTPUT_FILE}")
   string(REGEX REPLACE "/" "_" OUTPUT_FILE "${OUTPUT_FILE}")
   set(OUTPUT_FILE "modules/${OUTPUT_FILE}")
-
-  #dump(OUTPUT_FILE)
 
   list(APPEND COMPILED_TARGETS "${TARGET_NAME}")
   set(COMPILED_TARGETS "${COMPILED_TARGETS}" PARENT_SCOPE)
@@ -364,7 +354,7 @@ function(compile_module SOURCE)
     DEPENDS ${QJSC_DEPS}
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
     COMMENT "Generate ${OUTPUT_FILE} from ${SOURCE} using qjs compiler"
-    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE}" #DEPENDS qjs-inspect qjs-misc
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE}"
   )
 endfunction()
 
@@ -394,7 +384,6 @@ function(generate_module_header SOURCE)
     endif(NOT FNAME MATCHES "\\.h$")
     set(S "${S}#include \"${FNAME}\"\n")
   endforeach(INCLUDE ${INCLUDES})
-  #message("INCLUDES: ${INCLUDES}")
 
   foreach(NAME ${SYMBOLS})
     if(NOT NAME IN_LIST INCLUDES)
@@ -403,8 +392,6 @@ function(generate_module_header SOURCE)
   endforeach()
 
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/modules/${BASE}.h" "${S}")
-  #string(REGEX REPLACE "[\\n;]" "\\\\n" SYMBOLS "${SYMBOLS}")
-  #message("Symbols: ${SYMBOLS}")
 endfunction()
 
 #
@@ -457,7 +444,6 @@ endfunction()
 # given (underscores written as '-').
 #
 function(include_definitions OUTVAR)
-  #print_str("include_definitions(${OUTVAR} ${ARGN})")
   set(S "")
   foreach(DEF ${ARGN})
     string(STRIP "${DEF}" DEF)
@@ -465,7 +451,6 @@ function(include_definitions OUTVAR)
     set(S "${S}#include \"${NAME}.h\"\n")
   endforeach(DEF ${ARGN})
 
-  #print_str("include_definitions S=${S}")
   set("${OUTVAR}" "${S}" PARENT_SCOPE)
 endfunction()
 
@@ -514,8 +499,6 @@ function(remake_module SOURCE)
   list(FILTER DEFLIST EXCLUDE REGEX "^${NAME}$")
   list(FILTER DEFLIST EXCLUDE REGEX "^${BASE}$")
 
-  #print_str("Included definitions in ${NAME}: ${DEFLIST}")
-
   include_definitions(INC "${DEFLIST}")
 
   extract_definition("${SOURCE}" DEF "${NAME}")
@@ -524,7 +507,6 @@ function(remake_module SOURCE)
 
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/modules/${BASE}.c" "#include \"${BASE}.h\"\n\n${DEF}")
   generate_module_header(${SOURCE} ${DEFLIST})
-
 endfunction()
 
 #
@@ -660,16 +642,29 @@ macro(qjsm_external_sidecar _sc_file)
   if(NOT EXISTS "${${_bm_mod}_MODULE_LIBRARY}")
     message(
       WARNING
-        "BUILTIN_MODULES entry '${_sc_file}' -- ${${_bm_mod}_MODULE_LIBRARY} not built (configure the project with -DBUILD_STATIC=ON)"
+        "sidecar '${_sc_file}' -- ${${_bm_mod}_MODULE_LIBRARY} not built (configure the project with -DBUILD_STATIC=ON)"
     )
   else()
     list(APPEND EXTERNAL_MODULES "${_bm_mod}")
     message(STATUS "qjsm: external module '${_bm_mod}' from ${${_bm_mod}_MODULE_LIBRARY}")
     set(${_bm_mod}_MODULE "${${_bm_mod}_MODULE}"
-        CACHE STRING "Static library and dependencies of external module '${_bm_mod}', found via BUILTIN_MODULES")
+        CACHE STRING "Static library and dependencies of external module '${_bm_mod}', found via its sidecar")
     set(${_bm_mod}_MODULE_LINK_FLAGS "${${_bm_mod}_MODULE_LINK_FLAGS}"
         CACHE STRING "Link flags of external module '${_bm_mod}'")
   endif()
+endmacro()
+
+# qjsm_external_sidecars()
+#
+# Replaces every quickjs-<mod>.module.cmake path in EXTERNAL_MODULES by <mod>: one module
+# of a project that builds several, with the libraries it links.
+macro(qjsm_external_sidecars)
+  foreach(_ext ${EXTERNAL_MODULES})
+    if(_ext MATCHES "/quickjs-[^/]+\\.module\\.cmake$")
+      list(REMOVE_ITEM EXTERNAL_MODULES "${_ext}")
+      qjsm_external_sidecar("${_ext}")
+    endif()
+  endforeach()
 endmacro()
 
 # qjsm_init_builtins()
@@ -690,7 +685,8 @@ macro(qjsm_init_builtins)
   # This is evaluated here, before BUILTINS_COMPILED's compile_module() loop's own output
   # targets (modules/*.c above, the "compiled" library) and BUILTINS_NATIVE/EXTERNAL_MODULES
   # are consumed further down, so an entry routed to any of the three actually takes effect.
-  if(NOT DEFINED BUILTIN_MODULES)
+  set(_bm_given ${BUILTIN_MODULES})
+  if(NOT DEFINED BUILTIN_MODULES OR "*" IN_LIST BUILTIN_MODULES)
     # a default cached by an earlier configure pins its list; drop it so new builtins are
     # picked up (a -DBUILTINS_COMPILED=... given on the command line is kept)
     if(DEFINED CACHE{BUILTINS_COMPILED})
@@ -705,14 +701,25 @@ macro(qjsm_init_builtins)
           assert
           assertStrict
           bun
+          bun/crypto
+          webcrypto
+          bun/spawn
+          bun/test
+          bun/util
+          glob
           loaders/commonjs
           console
           events
           node/buffer
           node/child_process
+          node/crypto
           node/events
           node/os
           node/util
+          node/v8
+          structured-data
+          node/worker_threads
+          path/win32
           fs
           fsPromises
           globals
@@ -734,6 +741,19 @@ macro(qjsm_init_builtins)
           stream
           string_decoder
           terminal
+          terminal/capabilities
+          terminal/capture
+          terminal/core
+          terminal/form
+          terminal/internal
+          terminal/keys
+          terminal/lineeditor
+          terminal/pty
+          terminal/screen
+          terminal/sgr
+          terminal/scrollview
+          terminal/style
+          terminal/widgets
           timers
           timersPromises
           tty
@@ -741,6 +761,8 @@ macro(qjsm_init_builtins)
           url
           util
           vfs
+          worker
+          worker-entry
           webassembly)
     endif(NOT DEFINED BUILTINS_COMPILED)
 
@@ -756,6 +778,10 @@ macro(qjsm_init_builtins)
     endif(NOT DEFINED BUILTINS_NATIVE)
 
     set_init(BUILTIN_MODULES ${BUILTINS_NATIVE} ${BUILTINS_COMPILED})
+    set(QJSM_DEFAULT_COMPILED ${BUILTINS_COMPILED})
+    if("*" IN_LIST _bm_given)
+      set(BUILTIN_MODULES ${_bm_given})
+    endif()
 
     unset(BUILTINS_NATIVE)
     unset(BUILTINS_NATIVE CACHE)
@@ -784,8 +810,23 @@ macro(qjsm_resolve_builtins)
   #
   get_compiled_modules(COMPILED_MODULE_NAMES)
   get_native_modules(NATIVE_MODULES)
+  if(WASI)
+    # no processes: a BUILTIN_MODULES cached earlier may still name it
+    list(REMOVE_ITEM NATIVE_MODULES child_process)
+  endif(WASI)
 
   set_remove(COMPILED_MODULE_NAMES ${NATIVE_MODULES})
+
+  # BUILTIN_MODULES=*: every native module that gets built (QUICKJS_MODULES, '-' written '_')
+  # plus the default compiled lib/*.js; a module switched off or not built here is left out
+  if("*" IN_LIST BUILTIN_MODULES)
+    list(REMOVE_ITEM BUILTIN_MODULES "*")
+    string(REPLACE "-" "_" _bm_enabled "${QUICKJS_MODULES}")
+    list(APPEND BUILTIN_MODULES ${_bm_enabled} ${QJSM_DEFAULT_COMPILED})
+    list(REMOVE_DUPLICATES BUILTIN_MODULES)
+    list(LENGTH BUILTIN_MODULES _bm_count)
+    message(STATUS "qjsm: BUILTIN_MODULES=* expands to ${_bm_count} entries")
+  endif()
 
   set_intersection(BUILTINS_NATIVE NATIVE_MODULES BUILTIN_MODULES)
   set_intersection(BUILTINS_COMPILED COMPILED_MODULE_NAMES BUILTIN_MODULES)
@@ -903,10 +944,14 @@ macro(qjsm_declare_imports)
   set(assert_MODULES inspect)
   set(assertStrict_MODULES assert)
   set(events_MODULES node/events)
-  set(bun_MODULES node blob fs path stream textcode url lazyGlobal)
+  set(bun_MODULES node blob fs path stream textcode url misc lazyGlobal node/worker_threads)
+  set(bun_spawn_MODULES node/child_process stream node/buffer misc fs path)
+  set(bun_util_MODULES fs path misc blob inspect terminal/core glob perf_hooks textcode url)
+  set(glob_MODULES fs path)
+  set(path_win32_MODULES path process glob)
   set(node_MODULES loaders/node loaders/packages loaders/commonjs lazyGlobal)
   set(loaders_commonjs_MODULES require path)
-  set(console_MODULES util inspect)
+  set(console_MODULES util inspect terminal/core)
   set(db_MODULES util list)
   set(dom_MODULES fs util timers css3-selectors deep pointer tree_walker xml url file)
   set(extendArrayBuffer_MODULES util misc)
@@ -918,35 +963,56 @@ macro(qjsm_declare_imports)
   set(extendMap_MODULES util)
   set(extendSet_MODULES util)
   set(file_MODULES blob)
-  set(fs_MODULES blob node/events os path misc mmap std syscallerror textcode directory)
+  set(fs_MODULES node/buffer blob node/events os path misc mmap std syscallerror textcode directory)
   set(fsPromises_MODULES fs)
-  set(globals_MODULES timers fs stream blob events textcode url abort streams perf_hooks intl)
+  set(globals_MODULES timers fs stream blob events textcode url abort streams perf_hooks intl lazyGlobal worker)
   set(timersPromises_MODULES timers)
   set(io_MODULES util misc)
   set(module_MODULES fs)
   set(parser_MODULES path util list)
-  set(password_MODULES bcrypt)
-  set(process_MODULES path util misc node/events)
-  set(readline_MODULES node/events textcode misc timers)
+  set(password_MODULES bcrypt node/buffer)
+  set(process_MODULES path util misc node/events terminal/core node/buffer)
+  set(readline_MODULES node/events textcode misc timers terminal/core terminal/keys)
   set(readlinePromises_MODULES readline)
-  set(repl_MODULES util inspect path io process)
+  set(repl_MODULES util inspect path io process terminal/core terminal/keys)
   set(loaders_node_MODULES loaders/nodeNames)
-  set(require_MODULES util path process loaders/nodeNames)
+  set(require_MODULES util path process loaders/nodeNames loaders/packages)
   set(perf_hooks_MODULES misc timers)
   set(simple_queue_MODULES assert)
   set(stream_MODULES abort assert simple-queue util)
   set(streams_MODULES fs stream util std textcode)
-  set(terminal_MODULES misc process)
-  set(tty_MODULES util misc)
+  set(terminal_MODULES terminal/core terminal/keys terminal/capabilities terminal/style terminal/sgr terminal/screen terminal/widgets terminal/scrollview terminal/lineeditor terminal/form terminal/capture terminal/pty)
+  set(terminal_capabilities_MODULES terminal/core terminal/internal)
+  set(terminal_capture_MODULES terminal/core terminal/internal)
+  set(terminal_core_MODULES terminal/internal)
+  set(terminal_form_MODULES terminal/core terminal/internal terminal/style)
+  set(terminal_internal_MODULES misc os std textcode)
+  set(terminal_keys_MODULES terminal/core terminal/internal)
+  set(terminal_lineeditor_MODULES terminal/core)
+  set(terminal_pty_MODULES terminal/core terminal/internal terminal/capture)
+  set(terminal_screen_MODULES terminal/core terminal/internal)
+  set(terminal_scrollview_MODULES terminal/core terminal/widgets)
+  set(terminal_sgr_MODULES terminal/core)
+  set(terminal_style_MODULES terminal/core terminal/internal)
+  set(terminal_widgets_MODULES terminal/core terminal/internal terminal/screen terminal/style)
+  set(tty_MODULES util misc terminal/core)
   set(url_MODULES util path)
-  set(util_MODULES timers inspect path misc textcode node/util)
+  set(worker_MODULES structured-data os events node/events url fs path worker-entry node/worker_threads)
+  set(worker_entry_MODULES structured-data os process worker loaders/typescript node/worker_threads globals events node/events url fs path util misc terminal/core node/buffer timers stream blob textcode abort streams perf_hooks intl lazyGlobal mmap std syscallerror directory)
+  set(util_MODULES timers inspect path misc textcode node/util terminal/core)
   set(string_decoder_MODULES misc textcode)
   set(vfs_MODULES fs syscallerror textcode directory)
   set(webassembly_MODULES wasm)
-  set(node_buffer_MODULES misc blob)
-  set(node_child_process_MODULES child_process node/events node/buffer misc sockets process)
+  set(node_buffer_MODULES misc blob textcode)
+  set(node_child_process_MODULES child_process node/events node/buffer misc sockets process textcode)
+  set(node_crypto_MODULES digest node/buffer)
+  set(bun_crypto_MODULES node/crypto node/buffer)
+  set(webcrypto_MODULES node/buffer)
+  set(bun_test_MODULES inspect)
   set(node_os_MODULES misc node/buffer process)
-  set(node_util_MODULES assert misc)
+  set(node_worker_threads_MODULES events node/events)
+  set(node_util_MODULES assert misc textcode)
+  set(node_v8_MODULES bjson node/buffer structured-data)
   set(inspect_MODULES pointer)
 endmacro(qjsm_declare_imports)
 
@@ -974,8 +1040,7 @@ macro(qjsm_compile_builtins)
   endforeach(LIB_MODULE ${BUILTINS_COMPILED} ${BUILTINS_NEEDED_JS})
   set(QJSM_COMPILED_NEEDED ${BUILTINS_NEEDED_JS})
 
-  dump_list(COMPILED_MODULES)
-  dump(COMPILED_MODULES)
+  #dump_paths(COMPILED_MODULES)
 
   if(NOT COMPILED_MODULES)
     message(WARNING "No compiled modules")
@@ -992,6 +1057,8 @@ macro(qjsm_process_builtins)
   unset(QJSM_LDADD)
 
   set(QJSM_SOURCES src/qjsm.c)
+
+  #dump_list(BUILTIN_MODULES)
 
   # the names BUILTIN_MODULES accepts: quickjs-<name>.c as <name> ('-' written '_') and
   # lib/<name>.js; get_native_modules()/get_compiled_modules() list them
@@ -1100,8 +1167,11 @@ macro(qjsm_process_builtins)
     else()
       message(
         WARNING
-          "BUILTIN_MODULES entry '${BUILTIN_MODULE}' matches no lib/<name>.js, quickjs-<name>.c, .js/.a/.so file or existing directory -- skipping (native: ${NATIVE_MODULES}; compiled: ${COMPILED_MODULE_NAMES})"
+          "BUILTIN_MODULES entry '${BUILTIN_MODULE}' matches no lib/<name>.js, quickjs-<name>.c, .js/.a/.so file or existing directory -- skipping"
       )
+      # (native: ${NATIVE_MODULES}; compiled: ${COMPILED_MODULE_NAMES})")
+
+      #dump_list(COMPILED_MODULE_NAMES)
     endif()
   endforeach()
 
@@ -1131,6 +1201,8 @@ macro(qjsm_process_builtins)
   # this file (e.g. a real find_package(nanovg) would also set nanovg_LIBRARY).
   set(EXTERNAL_MODULES "${EXTERNAL_MODULES}" CACHE STRING
                                                    "Externally-built native modules to statically link into qjsm")
+
+  qjsm_external_sidecars()
 
   set(NATIVE_BUILTIN_HEADER "")
   set(QJSM_STATIC_LIBS "")
@@ -1195,10 +1267,12 @@ macro(qjsm_process_builtins)
     if(UNIX AND CMAKE_OBJCOPY AND CMAKE_AR AND _ext_archive MATCHES "\\.a$")
       set(_ext_dir "${CMAKE_CURRENT_BINARY_DIR}/external")
       set(_ext_out "${_ext_dir}/quickjs-${_ext}.a")
+      toolchain_cc(_ext_cc)
+      separate_arguments(_ext_cc_list UNIX_COMMAND "${_ext_cc}")
       add_custom_command(
         OUTPUT "${_ext_out}"
         COMMAND ${CMAKE_COMMAND} -E make_directory "${_ext_dir}"
-        COMMAND ${CMAKE_C_COMPILER} -r -nostdlib -Wl,--whole-archive "${_ext_archive}" -Wl,--no-whole-archive -o
+        COMMAND ${_ext_cc_list} -r -nostdlib -Wl,--whole-archive "${_ext_archive}" -Wl,--no-whole-archive -o
                 "${_ext_dir}/${_ext}.o"
         COMMAND ${CMAKE_OBJCOPY} --keep-global-symbol=js_init_module_${_ext_id} "${_ext_dir}/${_ext}.o"
         COMMAND ${CMAKE_COMMAND} -E remove -f "${_ext_out}"
@@ -1238,7 +1312,13 @@ endmacro(qjsm_process_builtins)
 # the qjsm target: sources, link line, rpath, definitions, install rule.
 macro(qjsm_add_executable)
   add_executable(qjsm ${QJSM_SOURCES})
-  target_link_libraries(qjsm PUBLIC ${LIBM})
+
+  # libmariadb and quickjs-libc reference dlopen(), which a static dietlibc binary cannot have
+  if(DIET)
+    target_sources(qjsm PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/diet-dlstub.c)
+  endif(DIET)
+
+  target_link_libraries(qjsm PUBLIC ${SOCKET_LIBRARY} ${LIBM})
 
   if(COMPILED_TARGETS)
     add_dependencies(qjsm ${COMPILED_TARGETS})
@@ -1273,8 +1353,12 @@ macro(qjsm_add_executable)
   endif()
 
   if(BUILD_SHARED_LIBS)
-    set_target_properties(qjsm PROPERTIES RPATH "${QUICKJS_INSTALL_PREFIX}/${QUICKJS_LIBRARY_DIR}"
-                                          INSTALL_RPATH "${QUICKJS_INSTALL_PREFIX}/${QUICKJS_LIBRARY_DIR}")
+    if(IS_ABSOLUTE "${QUICKJS_LIBRARY_DIR}")
+      set(QJSM_RPATH "${QUICKJS_LIBRARY_DIR}")
+    else()
+      set(QJSM_RPATH "${QUICKJS_INSTALL_PREFIX}/${QUICKJS_LIBRARY_DIR}")
+    endif()
+    set_target_properties(qjsm PROPERTIES RPATH "${QJSM_RPATH}" INSTALL_RPATH "${QJSM_RPATH}")
   endif(BUILD_SHARED_LIBS)
 
   # cmake --install strips the build RUNPATH; QUICKJS_LIBRARY_DIR is already absolute.
@@ -1340,7 +1424,7 @@ macro(qjsm_report_compat)
 
   # Node.js
   set(_node_builtins "")
-  foreach(_m loaders/node loaders/packages node/buffer node/child_process node/events node/os node/util module process
+  foreach(_m loaders/node loaders/packages node/buffer node/child_process node/crypto node/events node/os node/util node/v8 node/worker_threads module process
              fsPromises timersPromises assertStrict readlinePromises string_decoder)
     if(_m IN_LIST _cb)
       list(APPEND _node_builtins "${_m}")
@@ -1407,7 +1491,7 @@ macro(qjsm_report_compat)
     message("")
     message_table(
       "compatibility: Bun" "builtins" "bun" "provides"
-      "bun (Bun.plugin(), Bun.file(), Bun.write(), Bun.stdin/stdout/stderr)" "rewrites"
+      "bun (Bun.plugin(), Bun.file(), Bun.write(), Bun.stdin/stdout/stderr, Bun.mmap(), Bun.Glob, Bun.deepEquals() and the utilities of bun/util)" "rewrites"
       "none itself, plugins registered by a script resolve and load" "globals" "Bun")
   endif()
 

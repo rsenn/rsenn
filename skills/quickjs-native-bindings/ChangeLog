@@ -133,3 +133,11 @@
   js-runtime.[ch] is committed in qjs-sound
 - 2026-12-28
   split SKILL.md into topic files with an index because phalanx load_skill cuts at 30000 characters
+- 2026-12-28
+  per-runtime.md: how a worker test reaches the prototype fallback of a constructor
+- 2026-12-28
+  adopted qjs-modules cmake/qjsm.cmake as canonical: no child_process builtin on wasi and comment cleanup
+- 2026-12-28
+  build md how to link a module statically into the qjsm of qjs-modules
+- 2026-12-28
+  synced cmake/qjsm.cmake from qjs-modules: module sidecars in EXTERNAL_MODULES

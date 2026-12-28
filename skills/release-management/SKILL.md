@@ -29,7 +29,7 @@ First release of any rsenn project: shish 0.10.0 (2026). This skill is the playb
 Tools: see `tool-registry/skill-uses.yaml` key `release-management`; run them via `tool-registry/scripts/qtool`.
 Facts per tool live in `tool-registry/tools.yaml`. Useful here:
 
-- readiness (step 2): `qtool extract-comments -i -p 'todo|fixme|xxx' src lib` for leftovers; `qtool jsonpp -c f.json >/dev/null`
+- readiness (step 2): `qtool extract-comments -I -p 'todo|fixme|xxx' src lib` for leftovers; `qtool jsonpp -c f.json >/dev/null`
   fails on a manifest that does not parse
 - notes (step 6), public C API changes since the last tag: run `qtool extract-c -l include` (or `lib`) in a
   `git worktree` at the old tag and in the tree to release, strip `:line:col` (`sed 's/:[0-9]*:[0-9]*:/:/'`), sort, `diff`;

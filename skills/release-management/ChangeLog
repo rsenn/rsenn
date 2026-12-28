@@ -2,3 +2,5 @@
   added a Tools section pointing at tool-registry (todo scan, manifest check, api diff against the last tag)
 - 2026-10-15
   tools stanza: qjsm-debugger --json for release scripts that fail only in the release environment
+- 2026-12-28
+  the todo scan passes -I to extract-comments, -i no longer ignores case

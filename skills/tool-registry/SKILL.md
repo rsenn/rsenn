@@ -30,8 +30,7 @@ PROPOSALS.md; when it is done, update this section.)
 1. Read `skill-uses.yaml` under the key of the skill you are working in (and `remote-targets` if
    a foreign target is involved). Entries whose `when` matches the task are the tools to try first.
 2. Read the tool's entry in `tools.yaml`: `modes` (known-good command lines), `gotchas`, `speed`.
-   Do not guess flags from memory; a tool's own `--help` is the second source. Two tools
-   (`list-exports`, `extract-structs`) have no real `--help`.
+   Do not guess flags from memory; a tool's own `--help` is the second source.
 3. Big outputs go to the scratchpad (`-o`), then `jq`/`grep` them; slow runs (extract-c over a
    whole project: seconds to tens of seconds) are done once and reused.
 4. Interactive tools (`unused-functions`, `deadwood`, `xml-shell`) need a tty. Prepare their input

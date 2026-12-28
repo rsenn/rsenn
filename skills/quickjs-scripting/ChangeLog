@@ -93,3 +93,5 @@
   noted that XMLParser events lose line breaks
 - 2026-12-28
   XMLParser line break note limited to older builds
+- 2026-12-28
+  noted that qjsm fetch rejects file and data urls and how getOptHelp adds help

@@ -85,23 +85,28 @@ tools:
     modes:
       doc_comments: extract-comments.js -d DIR              # /** */, ///
       long_comments: extract-comments.js -m FILE...         # 2+ lines
-      todo_scan: extract-comments.js -i -p 'todo|fixme|xxx|hack' DIR
+      todo_scan: extract-comments.js -I -p 'todo|fixme|xxx|hack' DIR
       machine: extract-comments.js -n -s -L start FILE...   # NDJSON, stripped text
     gotchas:
       - "Adjacent // lines are joined into one comment (-G to disable)."
+      - "Ignore case is -I. -w[SUFFIX], --write (with -b) rewrites the files themselves."
     verified: "2026-10-14 on shish src/sh, lib/"
 
   extract-structs:
     path: /usr/local/bin/extract-structs.js
     group: c-analysis
-    rating: 1
-    status: partial
+    rating: 3
+    status: working
     what: >-
-      Older struct extractor. --help is not handled: it prints `cFuncListObjects {}` and `[]`.
-      Superseded by `extract-c.js -t`.
+      Prints the struct and typedef declarations starting in column 1, as written; with -c also the
+      JSCFunctionListEntry tables as JSON. extract-bindings.js (symlink) prints the bindings only.
+    modes:
+      - "qtool extract-structs FILE.c"
+      - "qtool extract-structs -S -c -o tables.json quickjs-x.c"
     gotchas:
-      - "No usable --help; treat as legacy. Use extract-c.js -t."
-    verified: "2026-10-14 (help only)"
+      - "-c also dumps cFuncListObjects (with colours) on stdout, use -o to get clean JSON."
+      - "Tables built by a macro (quickjs-misc.c JS_MISC_TABLE) are not seen."
+    verified: "2026-12-28 on qjs-modules quickjs-*.c"
 
   source-scanner:
     path: /usr/local/bin/source-scanner.js
@@ -193,12 +198,12 @@ tools:
     what: >-
       Lists what a JS module exports, as an ES import statement
       (`import { A, B } from '/path/mod.js'`); options for include/exclude filters, sorting,
-      imports; follows module graphs. Good for API surface inventory of qjs-* lib/*.js.
+      imports. Good for API surface inventory of qjs-* lib/*.js.
     modes:
       exports: list-exports.js lib/events.js
     gotchas:
-      - "--help is not handled: it dumps the option table (a getOpt debug print). Read the source header or options in extract-c style: use -s sort, -I/-X include/exclude."
-      - "Prints '<file>: took Nms' lines to the output; strip with grep -v ': took'."
+      - "Prints '<file>: took Nms' lines to stderr; -q silences them."
+      - "-f, -r, module names (os, path) are broken, export const a=1, b=2 lists only a (BUGS in qjs-modules)."
     verified: "2026-10-14 on qjs-modules/lib/events.js"
 
   resolve-imports:
@@ -215,10 +220,13 @@ tools:
       deps: resolve-imports.js -d FILE
       unused: resolve-imports.js -m -u FILE   # rewrites FILE in place: one import per module, unused names dropped
       merge: resolve-imports.js -m FILE       # rewrites FILE in place, side-effect imports kept
+      named: resolve-imports.js -N FILE       # in place: import * as ns -> import { a, b }, ns.a -> a
       graph: for f in repl.js lib/*.js; do qtool resolve-imports --list-imports -q $f; done   # direct imports per file, 'file:module names'; local ones start with ./ or lib/
       bundle: resolve-imports.js -M lexer=./lib/lexer -o out.js FILE   # -M NAME=PATH turns a bare name into a file import
     gotchas:
+      - "-N names imports the module does not export (os.getuid?.()), the result then fails to link. Run the tests after it."
       - "--help lists flags with no descriptions."
+      - "-N does not check that the module exports each member: ns.missing was undefined, import { missing } fails to load."
       - "-u without -m is ignored and the default bundle mode runs; with -m it rewrites the file."
       - "Parses with lib/module-lexer.js since 2026-10-20 (late, dynamic and require imports are listed); a qjsm whose installed module-lexer.js predates print()/merge() fails to load the tool: run with QUICKJS_MODULE_PATH=<build>;<repo>/lib (absolute paths) or reinstall."
       - "--list-imports exits 1 on an unresolvable static import, like --check-imports."
@@ -1356,7 +1364,7 @@ tools:
       text_file: qjsm examples/coderank-query.js <index.json> --text-file=CARD.txt --model=MODELDIR --top=5
       text: qjsm examples/coderank-query.js <index.json> --text "function card" --top 10
       file_fn: qjsm examples/coderank-query.js <index.json> path/to/file.js fnName --top 10
-      index_build: qjsm examples/coderank.js /path/to/lib --query "Represent this query for searching relevant code: ..."
+      index_build: 'qjsm examples/coderank.js /path/to/lib --query "Represent this query for searching relevant code: ..."'
     speed: ~0.6-0.8 s per query on CPU (model load ~0.3 s + tokenize + one forward pass); index build ~0.7 s per file/dir entry.
     gotchas:
       - "Requires QUICKJS_MODULE_PATH pointing at qjs-ort build dir (ort.so) and the model directory

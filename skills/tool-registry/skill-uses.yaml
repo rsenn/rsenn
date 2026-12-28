@@ -57,7 +57,7 @@ diet-coding:
     state: proposed
   - tool: extract-comments
     when: "auditing comment quality/TODOs of lib/ before a diet pass; extracting each function's contract comment"
-    how: "extract-comments -d lib ; extract-comments -i -p 'todo|fixme|xxx' src"
+    how: "extract-comments -d lib ; extract-comments -I -p 'todo|fixme|xxx' src"
     state: tried
     evidence: "2026-10-14 shish lib/ doc comments"
   - tool: qjs-ffi-genstructs
@@ -263,7 +263,7 @@ release-management:
     state: proposed
   - tool: extract-comments
     when: "harvesting TODO/FIXME for 'ready to release?' checks"
-    how: "extract-comments -i -p 'todo|fixme|xxx' src lib"
+    how: "extract-comments -I -p 'todo|fixme|xxx' src lib"
     state: adopted
     evidence: "2026-10-14 run on shish and scratch input"
   - tool: jsonpp

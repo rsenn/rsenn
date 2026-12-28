@@ -164,6 +164,8 @@ quickjs-only.
   en-US. Only `UTC`, fixed offsets (`'+05:30'`) and the local zone work as `timeZone`; `toLocaleString()` and
   `localeCompare()` do not use it, so call `Intl.NumberFormat`/`DateTimeFormat`/`Collator` directly for portable output.
 - **Arguments**: user arguments are `process.argv.slice(2)` on all runtimes.
+- **qjsm `fetch` (qjs-lws) takes `http`/`https` only**: `file:` and `data:` URLs reject with `dropped` (checked 2026-12-28).
+- **`getOptHelp` (util)** adds `-h`/`--help` itself; an own `help` entry replaces that handler, so nothing is printed.
 - **Script location**: `import.meta.filename`/`dirname` work on qjsm (built from qjs-modules after 2026-10-21),
   node 20.11+, bun, deno; `import.meta.main` only on qjsm, bun, deno, node 24.2+ (undefined on older node).
 - **`import.meta.url` is a `file://` string**: derive a sibling path with `import.meta.url.replace(/^file:\/\//, '')` and `path.join`. `new URL('../x', import.meta.url).pathname` returned `'/'` on a qjsm built before 2026-11-20 (lib/url.js dropped path segments when resolving a relative URL); it is correct after that, so keep the string form only for scripts that must run on an older installed qjsm.

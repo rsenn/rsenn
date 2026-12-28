@@ -1,0 +1,12 @@
+- 2026-12-28
+  new skill with rules for declare then assign and test and for declarations at the top of the block
+- 2026-12-28
+  added rules on layout names errors paradigms and comments derived from the qjs-sound hpp files
+- 2026-12-28
+  named the first two rules decl.assign-in-condition and decl.top-of-block
+- 2026-12-28
+  added scripts/assign-in-condition.py which applies decl.assign-in-condition and its test
+- 2026-12-28
+  added scripts/top-of-block.py which applies decl.top-of-block and its test
+- 2026-12-28
+  decl.assign-in-condition covers plain assignments before a test too, in the rule and the script

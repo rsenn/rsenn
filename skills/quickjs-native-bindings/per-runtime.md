@@ -1,7 +1,7 @@
 # Per-runtime and per-context state in a C++ binding
 
 Class ids, variables and lists that behave correctly with several JSRuntimes (one per thread, e.g. `os.Worker`) and
-several JSContexts per runtime, using only the `quickjs.h` API. Summary bullets: SKILL.md section 3, "Static state".
+several JSContexts per runtime, using only the `quickjs.h` API. Summary bullets: module-class.md section 3, "Static state".
 
 ## Use `js-runtime.[ch]`
 

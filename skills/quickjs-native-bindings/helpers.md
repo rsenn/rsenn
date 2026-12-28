@@ -31,7 +31,7 @@ Rules for every helper of this family:
   argument in C++), not part of its name
 - an absent or `undefined`/`null` optional argument is an empty array (OpenCV's `noArray()`), never an error
 - the helper reports `JS_EXCEPTION`-style failure (NULL / -1) with the exception already thrown, and clears the
-  exception of every probe it discards (section 7 of SKILL.md)
+  exception of every probe it discards (section 7, buffers-utils.md)
 - element conversion is done by one routine per element type (`element<T>::from_js/to_js` in qjs-sound's
   `js-utils.hpp`), not inline at each call site
 - a non-blob input allocates a temporary; the helper owns it and the caller releases it with one call
@@ -111,7 +111,7 @@ scratch copy, no write-back) differs from section 1, so a new helper family must
 global per type, and one `init<T>(ctx, m, name)` registers class, prototype (methods, `Symbol.toStringTag`,
 iterator) and constructor. This is the model for a registry in qjs-sound's `qjsx` namespace, where wrapping a
 `shared_ptr` of a C++ class with a virtual base repeats class id, proto, ctor, wrap, get and finalizer per class
-(SKILL.md section 9, strategies A and B).
+(cpp-classes.md section 9, strategies A and B).
 
 What to take over, and what to fix on the way:
 
@@ -123,7 +123,7 @@ What to take over, and what to fix on the way:
 - fix: the type list is written out four times (`js_vector_init`, `js_vector_export`, `js_vector_inputarray`,
   `js_vector_outputarray`); one type list (variadic template or X-macro) drives all four
 - fix: `toJS`/`constructor` use `JS_NewObjectClass`, which ignores `new_target.prototype`, so `class X extends
-  PointVector` does not work; use `js_object_from_target` (SKILL.md section 3)
+  PointVector` does not work; use `js_object_from_target` (module-class.md section 3)
 - fix: `JSVectorRegistry<T>` is declared and never defined (dead), and `thread_local` statics hold a `JSValue` per
   thread, not per runtime: key by runtime if more than one runtime can exist
 - for qjs-sound add what the vector case does not need: the base-class cast. `Native<Base>::get(ctx, val)` returns
@@ -142,11 +142,11 @@ Order matters, each step ends with the project building and its tests green.
    examples and tests; document the mapping table of section 3 in the header.
 3. **qjs-sound C layer** (`js-utils.[ch]`, `js-typedarray.[ch]`): make them the nvgjs-utils.h of C bindings: one
    element-type-parametrised family (`kind` enum plus conversion table instead of float only), move the duplicated
-   `js_object_from_target` to one copy (qjs-modules `utils.h` is canonical, see SKILL.md section 3), keep `BufferView`
+   `js_object_from_target` to one copy (qjs-modules `utils.h` is canonical, see module-class.md section 3), keep `BufferView`
    as the blob type of the family.
 4. **qjs-sound C++ layer** (`js-utils.hpp`, namespace `qjsx`): build the type-keyed class registry of section 3b first,
    then add the helpers for the shared_ptr-of-virtual-base case
-   of SKILL.md section 9: wrap, get with `std::dynamic_pointer_cast` that throws a QuickJS exception (TypeError naming
+   of cpp-classes.md section 9: wrap, get with `std::dynamic_pointer_cast` that throws a QuickJS exception (TypeError naming
    the wanted class), one finalizer template, one constructor-from-factory template. Then replace the repeated code
    in `quickjs-*.cpp` file by file; measure the line count before and after.
 5. **qjs-opencv.** Run `qtool` dead-code and identifier tools over `include/js*.hpp` and `js_vector.hpp`, delete what

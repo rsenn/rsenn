@@ -121,7 +121,7 @@ entries:
       Reference for legacy-XC8-specific behavior (the `interrupt isr()`
       keyword form, `--chip=`/`.p1` toolchain shape) when porting lib/
       code across SDCC/XC8. This symlink resolves to v1.45's own copy —
-      v1.x has a confirmed real codegen bug (see SKILL.md's clock/PLL
+      v1.x has a confirmed real codegen bug (see bring-up.md's clock/PLL
       bring-up section: the INTOSC+PLL enable sequence never actually
       locks PLLRDY under v1.45, though the identical source works fine
       under v2.x/v4.x) — don't use v1.x as the default reference for new
@@ -502,7 +502,7 @@ entries:
       Full protocol doc: `Source/INSIDER_Protocol.txt`; full command/
       concept doc: `INSIDER_User_Manual_en.pdf` (rsenn copy:
       `INSIDER_User_Manual.pdf`) — both read in full during this pass.
-      **Portability finding (see SKILL.md's "Debug tools" section for
+      **Portability finding (see simulate-debug.md's INSIDER section for
       the full writeup)**: the target-side bootstrap is genuinely
       assembly-only — its 1-bit link is bit-banged with fixed,
       cycle-counted delay loops (tuned per a `DBN` speed-multiplier EQU)
@@ -781,7 +781,7 @@ entries:
     title: "Pinguino 8-bit USB bootloader v4.x (pinguino-bootloaders) and IDE uploader"
     topic: "bootloader that picstick_25k50 boards originally ship with: APPSTART 0x0C00, VID:PID 04d8:feaa, vectors, entry condition, upload protocol, config words"
     path: /mnt/data/Projects/pinguino/pinguino-bootloaders/p8/usb/v4.x (src/, Makefile.linux, hex/); /mnt/data/Projects/pinguino/pinguino-ide/pinguino/qtgui/pinguino_core/{boards.py,uploader/uploader8.py}
-    relevance: "decides the code offset (0xC00 vs USB-uC 0x2000) for anything built for a picstick; see SKILL.md 'Which bootloader is on a picstick'"
+    relevance: "decides the code offset (0xC00 vs USB-uC 0x2000) for anything built for a picstick; see boards.md 'Which bootloader is on a picstick'"
     status: present
     added: 2026-11-04
 

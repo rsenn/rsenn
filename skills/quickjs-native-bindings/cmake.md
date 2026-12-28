@@ -1,6 +1,6 @@
 # The shared cmake layer of the qjs-* projects
 
-Reference for SKILL.md sections 21 and 24. Canonical copies live in `cmake/` of this skill,
+Reference for sections 21 (build.md) and 24 (cmake-monorepo.md). Canonical copies live in `cmake/` of this skill,
 scope per file in `cmake/MANIFEST`, drift tool `scripts/cmake-sync.sh`.
 
 ## Files and ownership
@@ -8,7 +8,7 @@ scope per file in `cmake/MANIFEST`, drift tool `scripts/cmake-sync.sh`.
 | File | Scope | Holds |
 |---|---|---|
 | `FindQuickJS.cmake` | all, synced | `find_quickjs()`: installation or built source tree; `configure_quickjs()` |
-| `quickjs-compat.h` | all, synced | the one-source-for-both-engines header (SKILL.md section 25); included as `<quickjs-compat.h>`, found through `QUICKJS_COMPAT_INCLUDE_DIR` |
+| `quickjs-compat.h` | all, synced | the one-source-for-both-engines header (engines.md section 25); included as `<quickjs-compat.h>`, found through `QUICKJS_COMPAT_INCLUDE_DIR` |
 | `BuildQuickJS.cmake` | all, synced | `build_quickjs()`: clone/reuse + configure + build quickjs (`BUILD_QUICKJS`) |
 | `QuickJSModule.cmake` | all, synced | `quickjs_module_options()`, `config_module()`, `make_module()`, `compile_code()` |
 | `Deps.cmake` | qjs-modules for now, synced | generic, nothing quickjs-specific: toolchain prefix/includedir/libdir/pkgconfigdir and diversion of pkg-config and `find_*()`, dependency tree (`dep_declare`, `dep_resolve`, `dep_provide`, `dep_summary`) |

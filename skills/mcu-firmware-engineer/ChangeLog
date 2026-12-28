@@ -16,3 +16,5 @@
   recorded the Pinguino bootloader facts (APPSTART 0xC00, 04d8:feaa, vectors, entry on reset button, config words, uploader) and how it differs from USB-uC
 - 2026-11-04
   our picsticks have USB-uC, not the Pinguino bootloader (user); marked the Pinguino table as reference only
+- 2026-12-28
+  split SKILL.md into topic files with an index because phalanx load_skill cuts at 30000 characters

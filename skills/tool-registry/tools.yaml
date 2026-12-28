@@ -220,13 +220,13 @@ tools:
       deps: resolve-imports.js -d FILE
       unused: resolve-imports.js -m -u FILE   # rewrites FILE in place: one import per module, unused names dropped
       merge: resolve-imports.js -m FILE       # rewrites FILE in place, side-effect imports kept
+      star: resolve-imports.js -S FILE        # the reverse: import { a } -> import * as ns, a -> ns.a; -Sos,std limits it
       named: resolve-imports.js -N FILE       # in place: import * as ns -> import { a, b }, ns.a -> a
       graph: for f in repl.js lib/*.js; do qtool resolve-imports --list-imports -q $f; done   # direct imports per file, 'file:module names'; local ones start with ./ or lib/
       bundle: resolve-imports.js -M lexer=./lib/lexer -o out.js FILE   # -M NAME=PATH turns a bare name into a file import
     gotchas:
-      - "-N names imports the module does not export (os.getuid?.()), the result then fails to link. Run the tests after it."
-      - "--help lists flags with no descriptions."
-      - "-N does not check that the module exports each member: ns.missing was undefined, import { missing } fails to load."
+      - "-N alone rewrites every module, -Nos,std or --named-imports=os only those. No space: -N FILE takes no MODULES."
+      - "-N keeps a namespace whose module lacks a used member, or cannot be loaded; -S keeps a named import the file also exports or declares locally. Both warn."
       - "-u without -m is ignored and the default bundle mode runs; with -m it rewrites the file."
       - "Parses with lib/module-lexer.js since 2026-10-20 (late, dynamic and require imports are listed); a qjsm whose installed module-lexer.js predates print()/merge() fails to load the tool: run with QUICKJS_MODULE_PATH=<build>;<repo>/lib (absolute paths) or reinstall."
       - "--list-imports exits 1 on an unresolvable static import, like --check-imports."

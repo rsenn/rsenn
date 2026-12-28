@@ -8,7 +8,7 @@ several JSContexts per runtime, using only the `quickjs.h` API. Summary bullets:
 Do not write this by hand in a module: take `js-runtime.c` and `js-runtime.h` from `~/Sources/qjs-sound` (plain C on
 `quickjs-compat.h`, `extern "C"` guards for C++, plan in `doc/plans/js-runtime.md`, C host test in
 `tests/runtime/js-runtime-test.c`). That test passes, valgrind clean, on bellard and quickjs-ng (several contexts,
-runtimes and threads); no `os.Worker` test yet, and on 2026-12-28 the files were not committed. The rest of this file explains what they do and what stays the module's job.
+runtimes and threads); no `os.Worker` test yet (2026-12-28, qjs-sound `094c332`). The rest of this file explains what they do and what stays the module's job.
 
 | call | gives |
 |---|---|

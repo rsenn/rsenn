@@ -129,3 +129,5 @@
   per-runtime.md points to js-runtime.[ch] of qjs-sound as the helper to use
 - 2026-12-28
   findings from qjs-sound: burn ids only when needed, throw after JS_NewClass, unique names, test status
+- 2026-12-28
+  js-runtime.[ch] is committed in qjs-sound

@@ -81,3 +81,7 @@ Newest last. Symptom, cause, what to do.
 - 2026-12-28: ctl send waits for a session that ctl list does not show. A phalanx started without --listen has no
   control socket; start a test session with `phalanx --listen --name NAME`, or type into its tmux pane with
   `tmux send-keys`.
+- 2026-12-28: a task run that only reads and stops on "repeat guard" or "round limit" with 0 edits, the model
+  saying its reads were elided: skill + attached task file + rules exceed contextBudget (24000 tokens). Raise it
+  (`/limits save contextBudget 120000`: worked, all edits applied) or give smaller task files. The retry then
+  stopped at round limit 48 and needed a `continue`. Check the diff, not the model's "completed" message.

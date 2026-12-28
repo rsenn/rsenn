@@ -12,3 +12,7 @@
   start command passes cap and max-chars and says the pin mask takes no quotes
 - 2026-12-28
   added a lesson on sessions started without listen
+- 2026-12-28
+  added a lesson on read loops caused by the context budget
+- 2026-12-28
+  noted that raising the context budget fixed the read loop

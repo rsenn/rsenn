@@ -46,6 +46,7 @@ Where the information lives: toolchain README `tool/cosmocc/README.md` in the Co
 - `[seeded]` Apple Silicon: `aarch64-unknown-cosmo-cc` produces ELF; run with `ape ./hello` (`cc -O -o ape bin/ape-m1.c` from the toolchain, install to `/usr/local/bin/ape`). Other platforms: `/usr/bin/ape`.
 - `[seeded]` On Windows the toolchain's shell-script wrappers need a shell and coreutils: use the cosmos `dash` as `C:\bin\sh`. Antivirus may flag APE; `-moptlinux`/`-mtinylinux` emit the `jartsr` script magic instead.
 - `[seeded]` The Cosmopolitan ABI differs from the distro's libc: never link cosmocc objects with system libraries; keep a separate prefix (`/opt/cosmos`).
+- `[verified 2026-12-28]` Hung `cmake`/`make` with `start.exe /exec .../fixupobj` in `ps` = the `wine` binfmt handler (`MZ`) took the APE tools: the handler registered last wins, and `binfmt-support` registers `wine` after `systemd-binfmt` registered `APE`. Fix: a `binfmt-support.service` drop-in with `ExecStartPost=<systemd-binfmt> /etc/binfmt.d/APE.conf` (root; ask first). Check: `ls -U /proc/sys/fs/binfmt_misc` lists `APE` before `wine`. Redo after a wine upgrade (`systemctl restart binfmt-support`).
 
 ## See also
 [musl](musl.md) · [dietlibc](dietlibc.md) · [mingw](mingw.md) · [linux-glibc](linux-glibc.md) · [wasi](wasi.md)

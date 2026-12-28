@@ -8,6 +8,8 @@ WebAssembly System Interface executables in a standalone runtime. Definition: [.
 ## Build
 - `[seeded]` `$WASI_SDK_PATH/bin/clang -O2 -o prog.wasm prog.c`; CMake: `-DCMAKE_TOOLCHAIN_FILE=$WASI_SDK_PATH/share/cmake/wasi-sdk.cmake`. Helper in rsenn projects: `cfg-wasi`. Hub: [activities/build.md](../activities/build.md).
 - `[seeded]` Not available in preview1: sockets (beyond pre-opened), `fork`/`exec`, signals, most of `mmap`; threads need `wasm32-wasi-threads`. Guard with `#ifdef __wasi__`.
+- `[verified 2026-12-28]` wasi-sdk 35, emulation libs: `-D_WASI_EMULATED_{MMAN,SIGNAL,GETPID,PROCESS_CLOCKS}` with `-lwasi-emulated-*`. CMake: `add_link_options` did not reach the executable's link line, `link_libraries()` did. Configure checks do not link them, so set the `HAVE_*` by hand.
+- `[verified 2026-12-28]` Also missing: `msync` in the mman emulation, `sys/wait.h`, `termios.h`, `grp.h`, uids, `tmpfile`, `/proc`. `clockid_t` is a pointer. Arguments and environment: `__wasi_args_get`/`__wasi_environ_get`.
 
 ## Test
 - `[seeded]` `wasmtime run --dir=. prog.wasm -- args` (or `wasmer run`, `wasmedge`, `node --experimental-wasi-unstable-preview1`). Env: `--env K=V`. Exit status is propagated. Hub: [activities/test.md](../activities/test.md).

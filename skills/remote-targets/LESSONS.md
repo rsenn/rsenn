@@ -43,3 +43,4 @@ or disproven, record that here too. See SKILL.md "Learning loop".
 - 2026-12-17 termux: `scp files <alias>:storage/documents/<dir>/` puts files where the Android Files app sees them
   (`~/storage/*` are symlinks to /storage/emulated/0/*, so shared storage is 98 % full on the fuse mount: check `df`).
   Verified with sha256sum on both sides; used for handing a doc bundle to the phone.
+2026-12-28 [cosmo] cosmocc stalls under cmake: wine binfmt won over APE; fixed by boot order drop-in. (promoted -> targets/cosmo.md#gotchas)

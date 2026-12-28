@@ -118,6 +118,8 @@ quickjs-only.
   test with `Buffer.from(...)` on node, since `new Uint8Array(fs.readFileSync(f))` copies and hides it
   (checked 2026-12-05, node 23). `new TextDecoder('utf-8', { fatal: true })` throws `TypeError` on invalid
   bytes on qjsm and node alike, so UTF-8-then-Latin-1 decoding is portable.
+- **`XMLParser` on an older installed qjsm loses line breaks** (before 2026-12-28): text is split at newlines with
+  the break dropped, and whitespace-only runs vanish even in `<pre>`. A current build keeps both.
 - **Booleans**: coerce results that are compared or printed (`!!fs.existsSync(p)`).
 - **Exit** with `process.exit(n)`, not `std.exit`.
 - **A rejected top-level `await` ends a qjsm script with status 0 and no message** (checked 2026-12-27): put a

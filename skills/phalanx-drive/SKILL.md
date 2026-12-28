@@ -55,8 +55,11 @@ qjsm ctl.js -s $S restart       # fresh harness, keeps the conversation
 qjsm ctl.js -s $S send '/model qwen3.8-27b'    # or model=; then prove it with a one-word prompt
 qjsm ctl.js -s $S send '/model pin'
 qjsm ctl.js -s $S watch > $SCRATCH/watch.log 2>&1    # background: planner errors are only on screen
-qjsm ctl.js -s $S send '/planner bridge:SITE chat=new mode=manual style=readable turns=80 GOAL'   # planner=
+qjsm ctl.js -s $S send '/planner bridge:SITE chat=new mode=manual style=readable turns=80 cap=600000 max-chars=48000 GOAL'   # planner=
 ```
+
+`cap=` is the tokens one worker run may use (default 100000, too low for firmware tasks); `max-chars=` is the
+size of one message. `/model pin` takes its mask without quotes.
 
 GOAL names the section of the task list, says to follow its rules, and asks for tasks of one or two files.
 

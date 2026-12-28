@@ -89,3 +89,7 @@
   added dbi sqlite gotchas: exec runs at call time, quote of uint8array gives json
 - 2026-12-27
   noted that a cached BUILTIN_MODULES leaves a new lib module out of qjsm
+- 2026-12-28
+  noted that XMLParser events lose line breaks
+- 2026-12-28
+  XMLParser line break note limited to older builds

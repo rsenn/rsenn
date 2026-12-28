@@ -78,3 +78,6 @@ Newest last. Symptom, cause, what to do.
   with "## harness"; an awk that exits at the first one yields an empty file).
 - 2026-12-27: a ctl watch ends when its session restarts, and the run shows "stopped by the user"; compare the
   session pids and start times before blaming the planner. Restart the watch after every restart.
+- 2026-12-28: ctl send waits for a session that ctl list does not show. A phalanx started without --listen has no
+  control socket; start a test session with `phalanx --listen --name NAME`, or type into its tmux pane with
+  `tmux send-keys`.

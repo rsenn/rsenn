@@ -8,3 +8,7 @@
   lessons of a qjs-lws bug run (bridge 502, refusing a prompt, worker token cap)
 - 2026-12-27
   added lessons on the qwen code-block gutter and on restarts ending a run
+- 2026-12-27
+  start command passes cap and max-chars and says the pin mask takes no quotes
+- 2026-12-28
+  added a lesson on sessions started without listen

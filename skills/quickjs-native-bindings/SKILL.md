@@ -1158,6 +1158,10 @@ MY_FLAG(ANTIALIAS),
 MY_FLAG(STENCIL_STROKES),
 ```
 
+**Class constants go on the constructor**: rows in the prototype list only make `obj.SINE` work, while
+`Class.SINE` is `undefined`. Set the list on both (`JS_SetPropertyFunctionList` on the constructor too) and test
+`Class.NAME`.
+
 For **hundreds** of constants that naturally group into namespaces (e.g.
 ImGui's `WindowFlags`, `InputTextFlags`, `TreeNodeFlags`, dozens of such
 groups), don't hand-write a `JS_NewObject` + loop per group. QuickJS's

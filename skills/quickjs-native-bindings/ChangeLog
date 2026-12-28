@@ -127,3 +127,5 @@
   added rules for libraries with callbacks and the anchor first order to per-runtime.md
 - 2026-12-28
   per-runtime.md points to js-runtime.[ch] of qjs-sound as the helper to use
+- 2026-12-28
+  findings from qjs-sound: burn ids only when needed, throw after JS_NewClass, unique names, test status

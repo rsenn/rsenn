@@ -7,7 +7,8 @@ several JSContexts per runtime, using only the `quickjs.h` API. Summary bullets:
 
 Do not write this by hand in a module: take `js-runtime.c` and `js-runtime.h` from `~/Sources/qjs-sound` (plain C on
 `quickjs-compat.h`, `extern "C"` guards for C++, plan in `doc/plans/js-runtime.md`, C host test in
-`tests/runtime/js-runtime-test.c`). The rest of this file explains what they do and what stays the module's job.
+`tests/runtime/js-runtime-test.c`). That test passes, valgrind clean, on bellard and quickjs-ng (several contexts,
+runtimes and threads); no `os.Worker` test yet, and on 2026-12-28 the files were not committed. The rest of this file explains what they do and what stays the module's job.
 
 | call | gives |
 |---|---|
@@ -17,8 +18,10 @@ Do not write this by hand in a module: take `js-runtime.c` and `js-runtime.h` fr
 | `js_runtime_ref(data)`, `js_runtime_unref(rt, data)` | a reference for a native object that keeps the pointer |
 
 - `int` results are 0 or -1, pointers may be NULL, both with an exception thrown.
+- One holder class per store, and each runtime store drops its own stale record: no call order to keep (rule 4).
 - Store names become class names and each module has its own copy of the helper: prefix them with the module
-  (`"LabSoundValues"`).
+  (`"LabSoundValues"`). With equal names the ng name check
+  cannot see a collision.
 - The rules for libraries with callbacks (9-12) are not covered by the helper.
 
 ## Why plain globals fail
@@ -46,6 +49,8 @@ Do not write this by hand in a module: take `js-runtime.c` and `js-runtime.h` fr
      in does not advance the counter. In a second runtime another module could get
      your id. So first burn ids until the counter passes your highest one, then
      check by class name that no id is already registered to someone else.
+     Burn only when a class is missing in rt, or every later import uses up ids.
+     A module that assigns ids in several calls keeps the highest of all of them.
 3. The registry maps JSRuntime* to RuntimeData. It is the only thing threads share.
    Never call into JS or allocate JS objects while holding the lock: a finalizer can
    run and take it again. The contents of a record are used by its own thread only,
@@ -60,7 +65,8 @@ Do not write this by hand in a module: take `js-runtime.c` and `js-runtime.h` fr
    earlier would be lost.
 5. Every JSValue held in C++ is owned by an anchor: the anchor's gc_mark marks it
    (otherwise callback <-> context cycles leak and JS_FreeRuntime asserts) and its
-   finalizer frees it with JS_FreeValueRT.
+   finalizer frees it with JS_FreeValueRT. A finalizer or gc_mark shared by
+   several classes gets the opaque with JS_GetAnyOpaque.
 6. RuntimeData is reference counted: one ref per anchor and one per live native
    object that points to it. Finalizers run in no particular order, so an object may
    be finalized after its context's anchor. Objects store the RuntimeData* in their
@@ -157,12 +163,18 @@ class_ids(JSContext* ctx) {
     JSRuntime* rt = JS_GetRuntime(ctx);
     JSClassID highest = 0, scratch = 0;
 
-    for(const ClassSlot& c : classes)
+    bool missing = false;
+
+    for(const ClassSlot& c : classes) {
       if(*c.id > highest)
         highest = *c.id;
 
+      if(!*c.id || !JS_IsRegisteredClass(rt, *c.id))
+        missing = true;
+    }
+
     /* move the counter of rt past the ids we already own */
-    while(scratch < highest) {
+    while(missing && scratch < highest) {
       scratch = 0;
       JS_NewClassID(rt, &scratch);
     }
@@ -252,8 +264,10 @@ anchor_get(JSContext* ctx) {
   Anchor* a;
 
   if(!JS_IsRegisteredClass(rt, anchor_id)) {
-    if(JS_NewClass(rt, anchor_id, &anchor_def))
+    if(JS_NewClass(rt, anchor_id, &anchor_def)) {
+      JS_ThrowOutOfMemory(ctx); /* JS_NewClass does not throw */
       return nullptr;
+    }
 
     runtime_forget(rt);
   }

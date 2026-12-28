@@ -484,6 +484,10 @@ No static proto or ctor variables are needed: the fallback prototype is `JS_GetC
   says yes for a stranger holding the same id. Advance the allocator past the highest preassigned id first.
 - Test with an `os.Worker` that imports the module after the main thread used it.
 
+The full pattern for a C++ binding (process/runtime/context scopes, the anchor object, reference-counted
+`RuntimeData`, a compilable skeleton, what to verify) is in [per-runtime.md](per-runtime.md): **read it before adding
+any static, class id or stored callback to a `quickjs-*.cpp` file**.
+
 ## 4. `JSValue` ownership cheat-sheet
 
 The single most common source of leaks/use-after-free/double-free across

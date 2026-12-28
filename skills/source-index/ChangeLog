@@ -1,0 +1,11 @@
+- 2026-12-28
+  created the skill with the srcindex script and its test and index templates
+- 2026-12-28
+  readme gets a where things are table pointing at the crucial parts
+- 2026-12-28
+  update asks what next: optimize, triage a tool calling log or run an exploration
+  added explore-log and its test
+- 2026-12-28
+  triage asks for a log or screenshots of the phalanx tui
+- 2026-12-28
+  readme says how it is plugged together, where state sits and which dirs are pure

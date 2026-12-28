@@ -37,6 +37,9 @@ several JSContexts per runtime, using only the `quickjs.h` API. Summary bullets:
    (the anchor), create one object of it per context and store it in that class's
    own prototype slot with JS_SetClassProto. Scripts cannot reach it, and it is
    finalized with its context. JS_GetClassProto + JS_GetOpaque finds it again.
+   Call anchor_get before anything else files a record for the runtime: the first
+   anchor drops what is filed under that address (rule 7), a record created
+   earlier would be lost.
 5. Every JSValue held in C++ is owned by an anchor: the anchor's gc_mark marks it
    (otherwise callback <-> context cycles leak and JS_FreeRuntime asserts) and its
    finalizer frees it with JS_FreeValueRT.
@@ -49,6 +52,26 @@ several JSContexts per runtime, using only the `quickjs.h` API. Summary bullets:
    do not free it.
 8. C++ exceptions must not cross into QuickJS: catch std::bad_alloc at every entry
    point and turn it into JS_ThrowOutOfMemory. The skeleton leaves this out.
+
+## Libraries with callbacks
+9. Tearing down a library object in a finalizer can fire callbacks (close, log).
+   Calling JS during garbage collection is unsafe: raise a "quiet" counter in
+   RuntimeData around the destroy call and have the callbacks skip JS (print to
+   stderr) while it is nonzero. Hold an extra ref on the record meanwhile, so it
+   is not freed during the teardown.
+10. Route a callback to its runtime through the library's per-object user
+    pointer, never through a global. What belongs to no object goes to stderr or
+    a C default, not to some runtime's JS handler.
+11. Check that the object is yours before trusting that pointer, e.g. compare the
+    callback function pointer stored next to it: another user of the library may
+    have put its own data there.
+12. A callback the library calls between a failing system call and the code
+    reading errno (logging) saves and restores errno.
+
+Variants: a process-wide library setting (log level) is written under the lock
+into every record and every library object. Instead of the ref count, a record
+may keep a list of the library objects and be freed once it has no anchors and
+the list is empty.
 
 ## Skeleton (syntax-checked against quickjs-ng and bellard 2026-06-04, not run)
 

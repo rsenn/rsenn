@@ -123,3 +123,5 @@
   class constants must also be set on the constructor
 - 2026-12-28
   added per-runtime.md with the full per runtime and per context state pattern
+- 2026-12-28
+  added rules for libraries with callbacks and the anchor first order to per-runtime.md

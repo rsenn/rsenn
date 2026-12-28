@@ -125,3 +125,5 @@
   added per-runtime.md with the full per runtime and per context state pattern
 - 2026-12-28
   added rules for libraries with callbacks and the anchor first order to per-runtime.md
+- 2026-12-28
+  per-runtime.md points to js-runtime.[ch] of qjs-sound as the helper to use

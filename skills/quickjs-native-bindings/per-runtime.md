@@ -3,6 +3,24 @@
 Class ids, variables and lists that behave correctly with several JSRuntimes (one per thread, e.g. `os.Worker`) and
 several JSContexts per runtime, using only the `quickjs.h` API. Summary bullets: SKILL.md section 3, "Static state".
 
+## Use `js-runtime.[ch]`
+
+Do not write this by hand in a module: take `js-runtime.c` and `js-runtime.h` from `~/Sources/qjs-sound` (plain C on
+`quickjs-compat.h`, `extern "C"` guards for C++, plan in `doc/plans/js-runtime.md`, C host test in
+`tests/runtime/js-runtime-test.c`). The rest of this file explains what they do and what stays the module's job.
+
+| call | gives |
+|---|---|
+| `js_runtime_classes(ctx, classes, n)` | class ids and registration from a `JSRuntimeClass` table of id and def; prototypes stay yours |
+| `js_context_values(ctx, &store)` | `store.count` JSValue slots of this context, marked and freed with it |
+| `js_runtime_data(ctx, &store)` | zeroed C data of this runtime (no JSValues), one reference per context |
+| `js_runtime_ref(data)`, `js_runtime_unref(rt, data)` | a reference for a native object that keeps the pointer |
+
+- `int` results are 0 or -1, pointers may be NULL, both with an exception thrown.
+- Store names become class names and each module has its own copy of the helper: prefix them with the module
+  (`"LabSoundValues"`).
+- The rules for libraries with callbacks (9-12) are not covered by the helper.
+
 ## Why plain globals fail
 - The module's .so is loaded once per process, but its init function runs once per
   JSContext that imports it. A static is shared by all runtimes and threads.

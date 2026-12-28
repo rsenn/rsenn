@@ -486,7 +486,8 @@ No static proto or ctor variables are needed: the fallback prototype is `JS_GetC
 
 The full pattern for a C++ binding (process/runtime/context scopes, the anchor object, reference-counted
 `RuntimeData`, a compilable skeleton, what to verify) is in [per-runtime.md](per-runtime.md): **read it before adding
-any static, class id or stored callback to a `quickjs-*.cpp` file**.
+any static, class id or stored callback to a `quickjs-*.cpp` file**. Use the `js-runtime.[ch]` helper of qjs-sound
+named there instead of writing your own.
 
 ## 4. `JSValue` ownership cheat-sheet
 

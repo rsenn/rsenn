@@ -16,3 +16,15 @@
   added a lesson on read loops caused by the context budget
 - 2026-12-28
   noted that raising the context budget fixed the read loop
+- 2026-12-30
+  lesson on a refused monitor prompt read as none
+- 2026-12-30
+  lessons on a cached gemini cooldown and checks that do not run the feature
+- 2026-12-30
+  lessons on masked patch text, git commit in checks and task numbering
+- 2026-12-30
+  added drive modes step steer handoff with one file each under modes
+- 2026-12-30
+  task files from todo ids with the granular option and scripts/handoff.js and its test
+- 2026-12-30
+  a newly created handoff dir is added to the gitignore of the target project

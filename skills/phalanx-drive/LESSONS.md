@@ -85,3 +85,24 @@ Newest last. Symptom, cause, what to do.
   saying its reads were elided: skill + attached task file + rules exceed contextBudget (24000 tokens). Raise it
   (`/limits save contextBudget 120000`: worked, all edits applied) or give smaller task files. The retry then
   stopped at round limit 48 and needed a `continue`. Check the diff, not the model's "completed" message.
+
+## 2026-12-30 shish, bridge:gemini monitor
+
+- a review prompt got "I'm having a hard time fulfilling your request"; the next one got a NUDGE. Phalanx reads
+  the refusal as NONE and says nothing. Grep the planner dialog for it before trusting a quiet monitor.
+  Cause on Gemini's side unknown.
+
+## 2026-12-30 shish, gemini limit and task checks
+
+- `check` still answered `skipped: rate_limit ... Resets 3:52 AM` half an hour after 3:52 (`ms: 0`, a cached
+  cooldown; guess: the time was taken as the next day). qwen passed `check`.
+- planner task checks must run the feature: a `ctest -R case` check passed tasks while `;&` did not parse.
+  Name in the GOAL a command that fails without the change.
+
+## 2026-12-30 shish, bridge:qwen report run
+
+- `"old" has to occur exactly once` on a patch of a file with e-mail addresses (ChangeLog): the planner sees them
+  masked. The planner got round it by giving a task to the worker (phalanx TODO N14).
+- `check: commit is not permitted`: never ask in the GOAL for the planner to commit; commit after verifying.
+- do not write "task 6" in a GOAL without saying whose numbering: the planner's `t6` and the plan's task 6 differ,
+  and the written report mixed them up.

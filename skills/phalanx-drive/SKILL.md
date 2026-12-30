@@ -1,7 +1,7 @@
 ---
 name: phalanx-drive
-description: Drive a running phalanx session (the harness) from outside until it has done a task end to end - phalanx-ctl, /planner and /agent with a web planner through chat-bridge, a local worker model, approvals, checks, and the phalanx tools (triage.js, ledger.js, turn-stats.js, usage-baseline.js) to see what went wrong. Use when asked to have phalanx (or "the harness", "the planner", a named session) do a task, to babysit or unblock a planner run, or to find out why one failed. Self-modifying - it records what it learns after every run. Called as /phalanx-drive SESSION GOAL.
-argument-hint: "<session> [planner=bridge:SITE] [model=NAME] GOAL"
+description: Drive a running phalanx session (the harness) from outside until it has done a task end to end - phalanx-ctl, /planner and /agent with a web planner through chat-bridge, a local worker model, approvals, checks, the drive modes step, steer and handoff, task files written from TODO ids, and the phalanx tools (triage.js, ledger.js, turn-stats.js, usage-baseline.js) to see what went wrong. Use when asked to have phalanx (or "the harness", "the planner", a named session) do a task, to babysit or unblock a planner run, or to find out why one failed. Self-modifying - it records what it learns after every run. Also writes the task or prompt files only ("write a prompt file for each of N2,N3"). Called as /phalanx-drive SESSION GOAL.
+argument-hint: "<session> [mode=step|steer|handoff] [granular] [planner=bridge:SITE|none] [model=NAME] GOAL"
 ---
 
 # phalanx-drive
@@ -11,19 +11,28 @@ yourself unless the user says so.
 
 ## Invocation
 
-`/phalanx-drive SESSION [planner=bridge:SITE] [model=NAME] GOAL`
+`/phalanx-drive SESSION [mode=step|steer|handoff] [granular] [planner=bridge:SITE|none] [model=NAME] [auto=yes] GOAL`
+`/phalanx-drive write ... tasks` (files only, no session) and `/phalanx-drive SESSION resume handoff/SLUG`
 
 Arguments of this call: `$ARGUMENTS`
 
 | Part | Meaning | Default |
 |---|---|---|
 | `SESSION` | first word: a session of `ctl list` (name, pid or socket) | required |
-| `planner=` | the web planner | `bridge:` the first site of gemini, qwen, deepseek, kimi that passes `check` |
+| `mode=` | how closely to watch: [`step`](modes/step.md), [`steer`](modes/steer.md), [`handoff`](modes/handoff.md) | `step` |
+| `granular` | one prompt file per task instead of one file with all | off |
+| `planner=` | the web planner, or `none` | `bridge:` the first site of gemini, qwen, deepseek, kimi that passes `check`; `none` when task files are written |
+| `auto=yes` | `mode=handoff` only: the planner runs tasks without asking | off |
 | `model=` | the session's main model, which is the planner's worker | `qwen3.8-27b` |
 | `GOAL` | the rest of the line | required |
 
+A GOAL that names tasks of the project's task list (`do the N2,N3,H13 tasks`, `write a prompt file for each of
+...`) goes through [`modes/handoff.md`](modes/handoff.md) first, in every mode: write the files, then run them
+unless the GOAL only says to write.
+
 With arguments, do sections 1 to 6 in order without asking in between, until the goal is verified done. No
-`SESSION` or no `GOAL`: show `ctl list` and ask. No such session, or it is busy with something else: say so and ask.
+`SESSION` or no `GOAL`: show `ctl list` and ask. A `write` goal
+needs no session: write the files and stop. No such session, or it is busy with something else: say so and ask.
 
 The call covers answering the session's prompts for this goal and restarting that session. Ask the user before
 anything else: commit or push in the target project (unless its rules or the goal say so), deleting files,
@@ -65,20 +74,9 @@ GOAL names the section of the task list, says to follow its rules, and asks for 
 
 ## 3. Drive
 
-One round: wait, read what is asked, answer it.
-
-```sh
-~/.claude/skills/phalanx-drive/scripts/wait.sh $S $SCRATCH/watch.log
-qjsm ctl.js -s $S asks
-qjsm ctl.js -s $S reply ID 0    # 0 yes, 2 no
-```
-
-- Answer every prompt yourself, one at a time. No auto-approving loop, no "stop asking".
-- "Send this to the planner?": project text leaves the machine; glance at what it is.
-- "Run this task?" / "Apply this patch?": read it against the task list. Files, check command, nothing destructive.
-- After a task: the check's result, the diff, and which model answered (failover shows in the turn row).
-- A human check or login wall: never solve it; ask the user.
-- Stop a run: reply `2`, then `/agent close agent-N` (`/agent list`).
+Read the file of the mode and follow it: [`modes/step.md`](modes/step.md), [`modes/steer.md`](modes/steer.md),
+[`modes/handoff.md`](modes/handoff.md). With `planner=none` or a `write` goal, skip what concerns the planner in
+sections 1 and 2.
 
 ## 4. chat-bridge
 

@@ -106,3 +106,7 @@ Newest last. Symptom, cause, what to do.
 - `check: commit is not permitted`: never ask in the GOAL for the planner to commit; commit after verifying.
 - do not write "task 6" in a GOAL without saying whose numbering: the planner's `t6` and the plan's task 6 differ,
   and the written report mixed them up.
+
+- 2026-12-30: triage.js --session reported 0 turnarounds for a turn still running. Cause: session.json
+  held only the system message. Do: read the session's transcript.jsonl (tool panels and approval diffs)
+  and usage.jsonl until the turn ends.

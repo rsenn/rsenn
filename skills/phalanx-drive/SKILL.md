@@ -112,10 +112,16 @@ user. Say what you changed on the way (stash, revert, model, pin).
 
 ## Learning loop
 
-Do this at the end of every run, and at once after a surprise; no confirmation needed.
+No confirmation needed. Do it at once after a surprise or a user correction, and at the end of every call: a
+finished run, a `write` goal, a `mode=handoff` start, a `resume`, or giving up.
 
 1. `LESSONS.md`: one entry per thing that cost a retry: date, symptom, cause, what to do. Mark a guess as a guess.
-2. Fix this file or `scripts/` when a step was wrong or missing; delete what no longer holds.
-3. `ChangeLog` here: one entry per change.
+2. A user correction or preference (options, task file wording, what to ask) goes into the file that decides it,
+   not only into `LESSONS.md`.
+3. Fix this file, `modes/` or `scripts/` when a step was wrong or missing; delete what no longer holds. A lesson
+   that always applies moves into its step and leaves `LESSONS.md`. A script change keeps `test-handoff.js` green.
+4. `ChangeLog` here: one entry per change.
+
+A call that taught nothing changes nothing. Say in the last reply what was changed in the skill.
 
 No secrets, tokens or project data in this skill. Leave committing to the user.

@@ -11,7 +11,7 @@ Reference this file from `~/.claude/CLAUDE.md` with `@/home/roman/Sources/rsenn/
 - Several skills can apply at once; load all AUTO ones. A skill's own rules (confirmations for
   publishing, remote destructive actions) always stay in force.
 - If a task touches a skill's domain while you are already deep in it, load it then; do not wait.
-- Skills that "learn" (`release-management`, `remote-targets`) are loaded at the start **and**
+- Skills that "learn" (`release-management`, `remote-targets`, `phalanx-drive`) are loaded at the start **and**
   update themselves at the end of the task; do not skip the learning step.
 
 ## Index

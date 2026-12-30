@@ -28,3 +28,7 @@
   task files from todo ids with the granular option and scripts/handoff.js and its test
 - 2026-12-30
   a newly created handoff dir is added to the gitignore of the target project
+- 2026-12-30
+  lesson: triage does not see a running turn
+- 2026-12-30
+  learning loop covers every kind of call and user corrections and the modes files

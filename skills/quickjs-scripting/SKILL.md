@@ -135,6 +135,9 @@ quickjs-only.
   `misc.ttyWrite(stdout, s)` and bypasses such a patch (checked 2026-11-19). `process.stdout.write` bypasses it too:
   patch `write` as well, or use `record()` from `terminal`. On bun and deno `console.log` does not go through
   `process.stdout.write` (node's does), so patching that captures nothing there (checked 2026-12-27).
+- **`fs` on qjsm is partial**: no `appendFileSync`, `rmSync` or `chmodSync` on the build of 2026-12-28, and
+  `openSync(p, 'a', mode)` ignores the mode. Use `openSync(p, fs.constants.O_WRONLY | O_CREAT | O_APPEND, 0o600)` with
+  `writeSync`, and `unlinkSync` after `existsSync`; this gives the same result on node, bun and deno.
 - **`fs.rmSync` throws on a missing path** (`SyscallError`, unhandled when it is inside an async start-up); `os.remove`
   returned an error code instead. Pass `{ force: true }` where the file may not exist (checked 2026-11-19). `os` has
   `exec`, `dup`, `dup2`, `waitpid` but no `execve`: `exec(argv, { block: true })` runs the child and returns its exit
